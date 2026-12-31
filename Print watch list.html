@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Visor print watch list</title><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{--ink:#15191a;--dim:#4e5759;--line:#cfd5d4;--mint:#99e1c4;--warn:#ffe3a6}
+*{box-sizing:border-box}body{margin:0;background:#fff;color:var(--ink);font:17px/1.5 Archivo,"Helvetica Neue",Arial,sans-serif}
+main{max-width:980px;margin:auto;padding:0 20px 70px}h1{font-size:44px;line-height:1.05;margin:34px 0 10px;letter-spacing:-.02em}h2{font-size:29px;margin:46px 0 8px;border-top:2px solid var(--ink);padding-top:18px}h3{font-size:20px;margin:24px 0 4px}
+p,ul,ol{margin:0 0 12px;max-width:72ch}li{margin-bottom:6px}.lead{font-size:20px;color:var(--dim)}
+.tw{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:15.5px}th,td{text-align:left;vertical-align:top;padding:8px 10px 8px 0;border-bottom:1px solid var(--line)}th{border-bottom:2px solid var(--ink)}td:first-child{font-weight:600}
+.ok,.fx,.ck{display:inline-block;padding:1px 8px;border-radius:3px;font-weight:700;white-space:nowrap;font-size:14px}.ok{background:#e4f5ee}.fx{background:var(--mint)}.ck{background:var(--warn)}
+figure{margin:16px 0}figure img,figure svg{max-width:100%;height:auto}figcaption{font-size:15px;color:var(--dim)}a{color:#0a6549}code{font-size:.92em}
+@media print{body{font-size:12px}h2{break-after:avoid}tr,figure{break-inside:avoid}}
+</style></head><body><main>
+<h1>Print watch list</h1>
+<p class="lead">Every part on the shopping list, checked against the printed case on 30 December 2026, and what to be careful with when you print and build.</p>
+<p><strong>In short:</strong> the wide screen did not fit the old case, so the back section and frame were redrawn. With the new files every part fits on the computer. Nothing has been printed yet, so do the two small test prints first. If you have any older print files, don’t use them.</p>
+
+<h2>Before the big prints</h2>
+<ol>
+<li><strong>Print <code>visor_fit_test</code></strong> (20 minutes). Try a silicone button in the square holes, a knob board’s threaded neck in the 7.4 mm hole, the headphone jack in the 6.4 mm hole and an M3 screw in the 3.4 mm hole. Press one insert into each wide post. Drive an E screw into the thin post.</li>
+<li><strong>Print <code>visor_long_test</code></strong> (20 minutes) in the same filament, on the same printer, as the case. PETG shrinks as it cools: people report 0.3 to 0.8%, which is 1 to 2 mm across this case.
+<ul><li>Measure its length. It should be 250 mm. Down to 248 mm still fits the screen.</li><li>Lay the glass between the two end stops. It should drop in without force.</li><li>Lay four silicone sheets in a row. All 16 buttons should move freely.</li></ul></li>
+<li><strong>If it is short or tight,</strong> set the shrinkage in Bambu Studio’s filament settings to measured length ÷ 250 × 100 (for example 249 mm gives 99.6%), and print the long test again. Use that setting for every piece, so the pieces still match each other.</li>
+<li><strong>Try the loose parts nobody publishes sizes for:</strong> the power button, your HDMI cable and your USB plugs. See “Sizes I could not find” below.</li>
+</ol>
+
+<h2>Watch out for these</h2>
+<h3>1. The wide screen</h3>
+<ul>
+<li><strong>Which way up.</strong> The white 4-pin power socket goes at the bottom, nearest the pads. The other way round, it hits the knob plugs. Software turns the picture to match.</li>
+<li><strong>Foam only on the four corner ledges.</strong> A thin folded circuit sits behind one end of the glass. Foam or a finger pressing there can break it.</li>
+<li><strong>The rim of the glass is only 0.7 mm thick</strong> and sticks out past the metal body. Lift the screen by the metal. Tighten the four frame screws a little at a time and stop when the frame just touches.</li>
+<li><strong>Centre it with the picture on.</strong> There is 1 mm of play on each side, and the frame opening is only about 0.6 mm bigger than the picture on each side.</li>
+<li><strong>Two metal posts</strong> on the lower back of the screen come very close to the wires on the Pi’s pins, just left of the middle. Bend those jumper wires down beside the posts, not straight at them.</li>
+</ul>
+<figure><svg viewBox="0 0 520 178" width="760" role="img" aria-label="Back of the wide screen with safe foam areas at the four corners and the fragile circuit at the left end">
+<rect x="10" y="10" width="481" height="136" rx="4" fill="#fff" stroke="#15191a" stroke-width="2"/><rect x="14.8" y="13.7" width="462.6" height="128.6" fill="#eceeee" stroke="#15191a"/>
+<rect x="136" y="14" width="218" height="128" fill="#cfd9e8" stroke="#15191a"/><text x="245" y="70" text-anchor="middle" font-size="13">circuit board</text>
+<rect x="12.9" y="45.8" width="61" height="79.2" fill="#ffc9a8" stroke="#a33d00"/><text x="43" y="80" text-anchor="middle" font-size="11.5">fragile,</text><text x="43" y="94" text-anchor="middle" font-size="11.5">no foam</text>
+<g fill="#99e1c4" stroke="#0a6549"><rect x="17" y="14.5" width="25" height="14.5"/><rect x="17" y="127" width="25" height="14.5"/><rect x="451" y="14.5" width="25" height="14.5"/><rect x="451" y="127" width="25" height="14.5"/></g>
+<rect x="313" y="125" width="24" height="16.5" fill="#fff" stroke="#15191a"/><text x="325" y="166" text-anchor="middle" font-size="12.5">power socket at the bottom</text><path d="M325 154V143" stroke="#15191a"/>
+<text x="48" y="25" font-size="12">foam</text><text x="415" y="25" font-size="12">foam</text><text x="415" y="138" font-size="12">foam</text><text x="48" y="138" font-size="12">foam</text></svg>
+<figcaption>The screen seen from behind. Foam goes on the four green corners only.</figcaption></figure>
+
+<h3>2. Knob boards</h3>
+<ul><li>The front plugs pass about 1 mm above the top edge of the screen’s circuit board. <strong>Bend their wires straight down</strong> as they leave the plug.</li>
+<li>The maker’s drawing shows a small tab, 0.8 mm tall, on the front face of each knob. The print has a ring-shaped groove for it. Check that the groove is clean, or the knob will sit tilted.</li>
+<li>Neighbouring boards are only 2 mm apart. Keep each one square while you tighten its nut.</li></ul>
+
+<h3>3. Inserts near an edge</h3>
+<ul><li>The four frame inserts have only about 1.4 mm of plastic around them. Use 240 °C, let the insert sink by its own weight, and let it cool before the next one. Pushing will bulge the edge that holds the glass.</li></ul>
+
+<h3>4. Pads and deck</h3>
+<ul><li>File the pad boards’ edges flat before joining them. The finished grid must be 240 mm wide. The holes allow about 0.5 mm of error on each side.</li><li>Keep solder blobs on the underside low. The posts hold the boards 14.8 mm above the base, and a tall blob near a post would lift the grid. The silicone has only 0.1 mm to spare under the deck.</li></ul>
+
+<h3>5. Small screens and front buttons</h3>
+<ul><li>The small screens’ glass sits 0.35 mm below the deck. Scrape any strings or bumps off the inside of the deck around their windows. Tighten their screws gently.</li><li>Push each button in from the top with its metal legs lined up with the four slots. Don’t force it.</li></ul>
+
+<h3>6. The back wall</h3>
+<ul><li><strong>Headphone jack:</strong> its thread is only 4.5 mm long. The wall is 1.5 mm there. The round pocket inside must be flat, or the nut won’t catch.</li><li><strong>USB:</strong> the openings are 18 × 9.4 mm. A fat USB stick won’t go all the way in; use a short extension.</li><li><strong>Network:</strong> its screws are 24 to 25 mm apart depending on the page you read, so the holes are slots.</li></ul>
+
+<h3>7. Printing the pieces</h3>
+<ul><li><strong>Base and deck:</strong> 250 mm wide on a 256 mm bed, so no brim fits. Wash the plate with dish soap, keep the door shut and draughts away. If a corner lifts, stop and start again; a curved base will twist the whole case.</li>
+<li><strong>Back section:</strong> stands 95 mm tall on its back wall. Watch the first layer, since it has all the port openings. The underside of the strip above the screen and the small ledges are printed at 45 degrees without support. A little roughness there is hidden.</li>
+<li>Check that the eight cable-tie loops (five in the base, three on the back wall) are open before you build. A drill bit or a toothpick clears them.</li></ul>
+<div class="tw"><table><thead><tr><th>Piece</th><th>Time on a P2S</th><th>Plastic</th></tr></thead><tbody>
+<tr><td>Fit test</td><td>20 min</td><td>7 g</td></tr><tr><td>Long test</td><td>20 min</td><td>8 g</td></tr><tr><td>Button bar</td><td>35 min</td><td>14 g</td></tr><tr><td>Button caps, 4</td><td>10 min each</td><td>4 g</td></tr><tr><td>Screen frame</td><td>45 min</td><td>26 g</td></tr><tr><td>Pad deck</td><td>3 h 25 min</td><td>105 g</td></tr><tr><td>Base</td><td>5 h 50 min</td><td>189 g</td></tr><tr><td>Back section</td><td>4 h 25 min</td><td>145 g</td></tr></tbody></table></div>
+<p>Times are Bambu Studio’s estimates with Bambu PETG Basic and the settings in the build guide. All pieces sliced without errors, with supports and brim off.</p>
+
+<h2>Every part, checked</h2>
+<p><span class="ok">Fits</span> no change needed. <span class="fx">Fixed</span> the print was changed to suit it. <span class="ck">Check</span> try the real part before you rely on it.</p>
+<div class="tw"><table><thead><tr><th>Part</th><th>Result</th><th>What I found</th><th>Size taken from</th></tr></thead><tbody>
+<tr><td>Wide screen, Waveshare 28982</td><td><span class="fx">Fixed</span></td><td>Real size is 240.5 × 68.0 mm and 17.6 mm deep. The old case was drawn for 231.3 × 64.3 × 13.5, and its opening was 237 mm wide.</td><td><a href="https://files.waveshare.com/wiki/8.8inch%20DSI%20LCD/8.8inch%20DSI%20LCD-20241025.pdf">Maker’s drawing</a> and <a href="https://files.waveshare.com/wiki/8.8inch%20DSI%20LCD/8_8inch-dsi-lcd_20241025.stp">3D model</a></td></tr>
+<tr><td>Longer screen cable</td><td><span class="ok">Fits</span></td><td>22 and 15 contacts, the right type. The path is 77 mm with the case closed, but about 111 mm with the back standing open. That is why the 120 mm cable in the box is awkward.</td><td><a href="https://www.adafruit.com/product/5821">Adafruit</a>, <a href="https://www.waveshare.com/wiki/8.8inch_DSI_LCD">Waveshare</a></td></tr>
+<tr><td>Raspberry Pi 5</td><td><span class="ok">Fits</span></td><td>Holes, card slot and rear sockets all line up. The sockets sit about 3 mm behind the outside of the wall.</td><td><a href="https://datasheets.raspberrypi.com/rpi5/raspberry-pi-5-mechanical-drawing.pdf">Maker’s drawing</a> and 3D model</td></tr>
+<tr><td>Active Cooler</td><td><span class="ok">Fits</span></td><td>63.5 × 42.5 × 13.7 mm. Its two push pins come out close to two of the Pi’s posts, with about 0.5 mm to spare.</td><td><a href="https://datasheets.raspberrypi.com/cooling/raspberry-pi-active-cooler-product-brief.pdf">Maker’s drawing</a></td></tr>
+<tr><td>27 W power supply</td><td><span class="ck">Check</span></td><td>The opening takes a plug body up to 13.5 × 9 mm. The maker does not give the plug’s size.</td><td>Not published</td></tr>
+<tr><td>Micro-HDMI cable</td><td><span class="ck">Check</span></td><td>The openings take a plug body up to 12.5 × 8.5 mm.</td><td>Depends on the cable</td></tr>
+<tr><td>microSD card</td><td><span class="ok">Fits</span></td><td>Comes out through the hole in the base. Tweezers help.</td><td>Pi 3D model</td></tr>
+<tr><td>Pad boards, 3954, and silicone, 1611</td><td><span class="fx">Fixed</span></td><td>Both are 60 × 60 mm and sit clear of every post. Holes went from 10.8 to 11.0 mm to allow for shrinkage.</td><td><a href="https://github.com/adafruit/Adafruit_CAD_Parts">Maker’s 3D model</a>; <a href="https://www.adafruit.com/product/1611">shop page</a> for the silicone</td></tr>
+<tr><td>Knob boards, 5880</td><td><span class="fx">Fixed</span></td><td>M7 thread, 7 mm long: enough for the 2.5 mm wall and a nut. Added a groove for the tab. The row moved up 12 mm and back 1 mm to clear the screen.</td><td>Maker’s 3D model and <a href="https://cdn-shop.adafruit.com/product-files/5880/P5880+-+EC11+drawing+2.pdf">drawing</a></td></tr>
+<tr><td>Rubber knobs, 11.5 mm</td><td><span class="ok">Fits</span></td><td>For a 6 mm D shaft. The shaft stands 12.5 mm above the case. Leave a small gap under the knob so it can be pushed.</td><td><a href="https://www.adafruit.com/product/5093">Shop page</a></td></tr>
+<tr><td>Small screens, 4440</td><td><span class="fx">Fixed</span></td><td>The lit area is not in the middle of the board, so its edge would have been under the deck. The windows and front buttons moved 0.85 mm forward.</td><td>Maker’s 3D model</td></tr>
+<tr><td>12 mm buttons, 1119</td><td><span class="fx">Fixed</span></td><td>The legs are 12.9 mm across but the holder was 12.4. It now has slots. The caps grip deeper, so they can’t slip off when the case is turned over.</td><td>Maker’s 3D model</td></tr>
+<tr><td>12 mm power button</td><td><span class="ck">Check</span></td><td>The hole is 12.2 mm. Buy one with a 12 mm (M12) thread. There is room for a nut up to 18 mm across and about 40 mm of depth.</td><td>No exact part chosen</td></tr>
+<tr><td>8-port hub, 5626</td><td><span class="ok">Fits</span></td><td>40.6 × 20.3 mm, holes line up. The maker’s model draws two of the four holes slightly small. If a screw won’t go through, two screws are enough.</td><td>Maker’s 3D model</td></tr>
+<tr><td>Codec Zero</td><td><span class="ok">Fits</span></td><td>65 mm long, holes 58 × 23 mm. The height of its blue screw block is not published; 14 mm is free under the board.</td><td><a href="https://datasheets.raspberrypi.com/audio/codec-zero-phat-product-brief.pdf">Maker’s drawing</a></td></tr>
+<tr><td>Analog board, 1085</td><td><span class="ok">Fits</span></td><td>25.4 × 17.8 mm. Its plug lines up with the opening in the back wall.</td><td>Maker’s 3D model</td></tr>
+<tr><td>USB panel cables, 908</td><td><span class="fx">Fixed</span></td><td>Screws 30 mm apart, correct. The opening was too tight for many USB plugs, so it is bigger and the socket sits 1 mm further out. The cable has about 23 mm to bend, not 10.</td><td><a href="https://cdn-shop.adafruit.com/product-files/908/USB+A+Female.pdf">Maker’s drawing</a></td></tr>
+<tr><td>Network cable, 909</td><td><span class="fx">Fixed</span></td><td>The screw slots were 2.2 mm wide for 2.9 mm screws, and in the wrong place. They now take screws 24 to 25 mm apart.</td><td><a href="https://cdn-shop.adafruit.com/product-files/909/909technicaldrawing.pdf">Maker’s drawing</a>, <a href="https://www.adafruit.com/product/909">shop page</a></td></tr>
+<tr><td>1/4 inch jacks, Switchcraft 12B</td><td><span class="ok">Fits</span></td><td>9.5 mm thread, 7 mm long, 19 mm across and 25.4 mm deep. The drawing is for the 12B; I found no drawing for the 112BX.</td><td><a href="https://www.farnell.com/datasheets/1245054.pdf">Maker’s catalogue</a></td></tr>
+<tr><td>Headphone jack, 3692</td><td><span class="ok">Fits</span></td><td>M6 thread, 4.5 mm long, 8 mm body. Made for walls up to 1.9 mm; this one is 1.5.</td><td><a href="https://cdn-shop.adafruit.com/product-files/3692/C10778-001+datasheet.pdf">Maker’s drawing</a></td></tr>
+<tr><td>Plug-in cables and jumper wires</td><td><span class="ok">Fits</span></td><td>Every listed length is longer than its path, both closed and with the back standing behind the base.</td><td>Paths measured in the 3D model</td></tr>
+<tr><td>Cable ties, 2.5 mm</td><td><span class="ok">Fits</span></td><td>The loops are open 4.6 × 2.6 mm.</td><td>Size on the list</td></tr>
+<tr><td>Screws and inserts, A to G</td><td><span class="ok">Fits</span></td><td>Each screw reaches its insert and stops before the end of its hole. Inserts vary by brand, so try yours in the fit test: M3 needs a 4.0 mm hole, M2.5 a 3.4 mm hole.</td><td>Sizes on the list</td></tr>
+<tr><td>Foam tape, 2 mm</td><td><span class="fx">Fixed</span></td><td>Now four small pads. The gap is 1.55 mm, so the foam is squeezed by about a fifth.</td><td>Screen drawing</td></tr>
+<tr><td>Rubber feet, 12 mm</td><td><span class="ok">Fits</span></td><td>Keep them off the screw heads, the card hole and the fan slots.</td><td>Size on the list</td></tr>
+<tr><td>PETG, 1 kg</td><td><span class="ok">Enough</span></td><td>About 0.5 kg for everything, tests included.</td><td>Bambu Studio</td></tr>
+</tbody></table></div>
+<p>The header pins, heat-shrink, practice kit and pad power cable (4448) don’t touch the printed parts.</p>
+
+<h2>Sizes I could not find</h2>
+<ul><li><strong>Power button:</strong> the list names a type, not an exact part. Choose one and compare it with the row above before printing the back section.</li><li><strong>The plastic bodies of your power, HDMI and USB plugs.</strong> If one is too fat, widen its opening in <code>visor_case.py</code>, or trim the opening with a file.</li><li><strong>Heights on the Codec Zero.</strong> Judged from photos. There is plenty of room, but look underneath before you screw it down.</li></ul>
+
+<h2>What changed in the print files</h2>
+<figure><img src="Build guide/img/s9.png" alt="The new back section with foam at the four corners, the screen and the frame with screws in its corners" width="700"><figcaption>The new screen mounting. The frame screws now sit above and below the glass, because there is no room for them beside it.</figcaption></figure>
+<ul><li><strong>The case is 98 mm tall at the back, was 86.</strong> Width and depth are the same. The slanted face grew to hold the real screen, and the knobs needed to clear its circuit board.</li><li><strong>New:</strong> back section, screen frame, deck, button bar, button caps, fit test, long test.</li><li><strong>Not changed:</strong> the base.</li><li>The earlier files are in “Print files/Originals before screen change”.</li></ul>
+
+<h2>How it was checked</h2>
+<p>I placed the makers’ own 3D models of the wide screen, Pi 5, pad boards, knob boards, small screens, buttons, hub, analog board and headphone jack in the case, and tested 1,586 pairs of parts for overlap. The Codec Zero, silicone, large jacks, USB and network sockets are plain shapes drawn to published sizes. I also checked room for plugs and wires, lowering the back over the base at nine heights, and slicing each piece for a Bambu P2S.</p>
+<p>A computer check can’t show print faults, warping, or how stiff a cable is. That is what the two test prints are for.</p>
+</main></body></html>

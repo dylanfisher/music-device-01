@@ -1,0 +1,32 @@
+VISOR SYNTH - START HERE
+
+1. Open "Build guide/Visor build guide.html" in a web browser. Keep the img folder beside it.
+   "Visor build guide.pdf" is the same guide for printing.
+2. Use "Visor shopping list.xlsx" to order. Buy the pad boards first; they are the scarce part.
+3. Read "Print watch list.html". Then print "Print files/visor_fit_test.stl" and
+   "Print files/visor_long_test.stl" and check the parts against them.
+4. Try the wide screen in the long test strip BEFORE printing visor_bar.
+5. Follow the guide: solder, bench test, build.
+
+WHAT IS IN HERE
+Build guide    The full guide: parts, printing, wiring, soldering, tests, assembly pictures.
+Print watch list  Every bought part checked against the case, and what to be careful with.
+3D views       Visor wiring in 3D: every cable in place, step by step, with lengths.
+               Visor synth rendering: how it looks, with sample patches. The speakers and bass tray
+               in it are ideas only, with no print files yet.
+Patches        13 sample patches on a 3D Visor you can play in the browser. In a terminal, in that folder:
+               npm install (once), then npm start. README.md there explains how to write one.
+Print files    STL files are ready to print, already turned the right way. Print 1 of each, and 4 of
+               visor_button_cap. STEP files are for editing in CAD. visor_case.py makes them all;
+               change its numbers if a part does not fit (needs Python and: pip install cadquery).
+Software       config additions.txt  lines for the Pi's settings file
+               install_tools.sh      installs what the test program needs
+               visor_first_test.py   checks pads, knobs, screens and buttons one at a time
+For a new chat A handoff note and the source files, for carrying on in another Claude chat.
+
+PLEASE NOTE
+Nobody has built this yet. Fits were checked on the computer only, mostly with the makers' own
+3D models, and the wiring and test program
+have not run on real parts. Ask someone who knows electronics to check the wiring and the design
+before you first power it on. The synth software with the patches still has to be written; the test
+program only proves that the hardware works.

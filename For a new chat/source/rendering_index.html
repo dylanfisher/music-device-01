@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Visor synth rendering</title>
+<meta name="claude:search" content="An interactive 3D rendering of the Visor, a concept grid synth with 128 light-up pads, eight knobs, one wide screen, four assignable buttons with tiny displays and optional stereo speakers alone. You switch between five experimental patches, play the pads, turn the knobs and hear a rough version of the sound. Similar in spirit to a monome grid or a groovebox mock-up.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Semi+Condensed:wght@500;600;700&display=swap">
+<style>
+:root{--bg:#113c3c;--deep:#0b2c2d;--ink:#f3eadb;--soft:#b5cbc4;--hot:#ff6b4a;--line:#2f5b59}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;color-scheme:dark;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,button{font-family:"Barlow Semi Condensed",Barlow,system-ui,sans-serif}
+h1{font-size:clamp(32px,4.4vw,48px);line-height:1.05;margin:0;font-weight:700}
+h2{font-size:clamp(24px,2.8vw,32px);line-height:1.1;margin:0 0 8px;font-weight:700}
+p{margin:0;max-width:68ch;color:var(--soft)}
+.in{max-width:1240px;margin:auto;padding-inline:20px}
+button{min-height:44px;border:0;border-radius:6px;padding:0 16px;font-size:17px;font-weight:600;color:var(--ink);background:var(--deep);cursor:pointer}
+button:hover{background:#082324}
+button[aria-pressed=true]{background:var(--ink);color:#0b2c2d}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{padding-top:24px;display:grid;gap:16px}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+#stage{position:relative;height:clamp(320px,58vw,620px);margin-top:8px}
+#stage canvas{display:block;width:100%;height:100%;touch-action:pan-y;cursor:grab}
+#wait{position:absolute;inset:0;display:grid;place-items:center;color:var(--soft)}
+.bar{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;padding-block:12px 28px}
+.bar .views{margin-left:auto}
+.bar label{display:flex;gap:10px;align-items:center;font-weight:500}
+#play{background:var(--hot);color:#2b0c05;min-width:92px}
+input[type=range]{accent-color:var(--hot);height:44px;width:100%}
+#tempo{width:120px}
+</style>
+<header class="in">
+<h1>Visor</h1>
+<div class="row" id="tabs" role="group" aria-label="Patches"></div>
+</header>
+<div id="stage"><div id="wait">Loading the 3D view</div></div>
+<div class="in bar">
+<button id="play">Pause</button>
+<button id="sound" aria-pressed="false">Sound is off</button>
+<button id="again">New pattern</button>
+<label for="tempo">Tempo <input id="tempo" type="range" min="60" max="160" value="104"><output id="bpm">104</output></label>
+<div class="row" id="fr" role="group" aria-label="Screen frame"><button data-f="eight" aria-pressed="false">Eight windows</button><button data-f="wide" aria-pressed="true">One wide screen</button></div>
+<div class="row" id="spk" role="group" aria-label="Speakers"><button data-m="off" aria-pressed="true">No speakers</button><button data-m="on" aria-pressed="false">Attached</button><button data-m="own" aria-pressed="false">On their own</button><button data-m="tray" aria-pressed="false">On the bass tray</button></div>
+<div class="row views" id="views" role="group" aria-label="Camera"></div>
+</div>
+
+<style>
+.now{background:var(--deep);padding-block:36px 40px}
+.top{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:20px 48px;margin-bottom:28px}
+.top p{color:var(--ink)}
+#key{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+#key li{display:grid;grid-template-columns:22px 1fr;gap:12px;align-items:start}
+#key i{width:22px;height:22px;border-radius:4px;margin-top:1px}
+#strips{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:20px 18px}
+#strips div{border-top:2px solid var(--line);padding-top:10px}
+#strips label{display:block;font:600 18px/1.2 "Barlow Semi Condensed",Barlow,sans-serif}
+#strips output{display:block;color:var(--hot);font:700 22px/1.3 "Barlow Semi Condensed",Barlow,sans-serif;white-space:nowrap}
+#strips p{font-size:14px;line-height:1.4}
+#asg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 18px}
+.now h3{font-size:20px;margin:32px 0 12px;font-weight:600}
+#asg label{display:grid;gap:4px;font-weight:500}
+select{min-height:44px;font:16px Barlow,system-ui,sans-serif;color:var(--ink);background:var(--bg);border:1px solid #5d8582;border-radius:6px;padding:0 10px;width:100%}
+@media(max-width:640px){#asg{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:900px){#strips{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:640px){.top{grid-template-columns:minmax(0,1fr)}#strips{grid-template-columns:repeat(2,minmax(0,1fr))}.bar .views{margin-left:0}}
+</style>
+<section class="now"><div class="in">
+<div class="top">
+<div><h2 id="name"></h2><p id="what"></p></div>
+<ul id="key"></ul>
+</div>
+<div id="strips"></div>
+<h3>What the four front buttons do in this patch</h3>
+<div id="asg"></div>
+</div></section>
+
+<style>
+.real{padding-block:36px 56px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 48px}
+.real h3{font-size:20px;margin:0 0 6px;font-weight:600}
+.real ul{margin:0;padding-left:18px;color:var(--soft)}
+.real li{margin-bottom:6px}
+@media(max-width:640px){.real{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="in real">
+<div><h3>Drawn at real size</h3><ul>
+<li>Case: 250 × 237 mm, 98 mm tall at the back, matching the build guide</li>
+<li>Pads: eight 60 mm silicone tiles with 16 lit buttons each, 10 mm square, 128 in total</li>
+<li>Screen: one 8.8 inch bar display, 219 × 55 mm and 1920 × 480 pixels, behind a frame that screws on. Swap the frame for eight windows or one wide view</li>
+<li>Knobs: 11.5 mm wide on endless encoders, 27 mm apart, one above each slice of the screen. They also press like buttons</li></ul></div>
+<div><h3>The four front buttons</h3><ul>
+<li>Each has a 0.91 inch display beside it, 128 × 32 pixels. Every gap along the row is the same, 12.5 mm</li>
+<li>The text changes with the patch, and again while Shift is on</li>
+<li>Shift also gives fine control when you drag a knob</li>
+<li>Record captures the pads you press as a two-bar loop. Shift and Record clears it</li></ul></div>
+<div><h3>On the back</h3><ul>
+<li>Three USB sockets for keyboards, drives and controllers, and a network socket</li>
+<li>Stereo in, right out and left out, all full-size jacks</li>
+<li>Volume knob, with the headphone jack beside it</li>
+<li>Two expansion openings, one small plug and one 10-pin</li>
+<li>USB-C power, two HDMI, and an orange button that starts it and shuts it down properly</li></ul></div>
+<div><h3>On the two ends</h3><ul>
+<li>Nothing. Both are flat and clear, so speakers can stand right against them</li>
+<li>The printed case has no lettering. The labels here are only to help you find things</li></ul></div>
+<div><h3>Optional speakers</h3><ul>
+<li>Two 60 mm wide boxes that stand against the ends. Nothing holds them on, so just set them down or lift them away</li>
+<li>The left one has the amplifier, a volume knob, USB-C power and an audio input</li>
+<li>A black audio cable runs from the two outputs to the left speaker, and an orange speaker cable joins the two boxes</li>
+<li>Off the synth, they plug into a phone or any player, and you can spread them apart</li></ul></div>
+<div><h3>Still imagined</h3><ul>
+<li>The five patches are sample ideas, not finished software</li>
+<li>The sound is a simple browser stand-in for the real synth engine</li>
+<li>The speakers and the bass tray are only ideas so far. The build guide covers the synth itself</li>
+<li>Knob style and light brightness depend on the parts you buy</li></ul></div>
+<div><h3>Optional bass tray</h3><ul>
+<li>396 × 257 mm and 40 mm tall, printed as two halves</li>
+<li>A shallow recess holds the synth and speakers snugly. Nothing locks</li>
+<li>A flat woofer inside faces down, with an air slot and a bass level knob at the front</li>
+<li>It has its own power supply and also feeds the two speakers</li></ul></div>
+</section>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i), W=16, H=8, TAU=Math.PI*2;
+const clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)), mix=(a,b,t)=>a+(b-a)*t;
+const hsl=(h,s,l)=>`hsl(${h} ${s}% ${l}%)`;
+const HUE=[8,28,46,150,176,200,268,328];
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+let run=!still, bpm=104, tick=0, now=0, cur=0, K=[], view='play';
+
+/* ---------- sound ---------- */
+let ac=null, out, echo, wave, hear=false;
+function wake(){
+  ac=new (window.AudioContext||window.webkitAudioContext)();
+  const comp=ac.createDynamicsCompressor(); out=ac.createGain(); out.gain.value=.5;
+  echo=ac.createDelay(1); echo.delayTime.value=.33; const fb=ac.createGain(); fb.gain.value=.38; const wet=ac.createGain(); wet.gain.value=.3;
+  out.connect(comp); out.connect(echo); echo.connect(fb); fb.connect(echo); echo.connect(wet); wet.connect(comp); comp.connect(ac.destination);
+}
+const PENT=[0,3,5,7,10];
+const note=(n,root=45)=>440*2**((root+12*Math.floor(n/5)+PENT[((n%5)+5)%5]-69)/12);
+let level=0;
+function hit(f,vel=.6,len=.3,type='triangle',cut=2400){
+  level=Math.min(1,level+vel*.5);
+  if(!hear||!ac) return;
+  f*=2**(tilt*3/12);const t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain(),l=ac.createBiquadFilter();
+  o.type=type;o.frequency.value=f;l.type='lowpass';l.frequency.setValueAtTime(cut,t);l.frequency.exponentialRampToValueAtTime(Math.max(120,cut*.25),t+len);
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vel*.3,t+.006);g.gain.exponentialRampToValueAtTime(.0008,t+len);
+  o.connect(l);l.connect(g);g.connect(out);o.start(t);o.stop(t+len+.02);
+}
+
+/* ---------- small drawing helpers for the screens ---------- */
+const SW=172,SH=320;let span=.877; // drawing units for one slice, and how much of it shows
+function label(c,name,val,col){
+  c.fillStyle='#000';c.fillRect(0,246,SW,74);
+  c.textAlign='center';c.fillStyle='#e8e2d6';c.font='600 25px "Barlow Semi Condensed",sans-serif';c.fillText(name,SW/2,272);
+  c.fillStyle=col;c.font='700 36px "Barlow Semi Condensed",sans-serif';c.fillText(val,SW/2,309);
+}
+const line=(c,pts,col,w=4)=>{c.strokeStyle=col;c.lineWidth=w;c.lineJoin='round';c.beginPath();pts.forEach((p,i)=>i?c.lineTo(...p):c.moveTo(...p));c.stroke()};
+const dot=(c,x,y,r,col)=>{c.fillStyle=col;c.beginPath();c.arc(x,y,r,0,TAU);c.fill()};
+const rnd=(a,b)=>a+Math.random()*(b-a);
+
+/* ---------- patches ---------- */
+const LEN=[16,16,12,10,9,7,6,5];
+const rings={
+  tab:'Rings', name:'Rings: eight loops of different lengths',
+  what:'Each row of pads is one loop, but the rows have different lengths, from 16 steps down to 5. They slide in and out of phase, so the pattern takes a very long time to repeat exactly. Press a pad to shift that row so it starts there.',
+  key:[['#ff7a4d','A bright pad plays a sound. Every row has its own color'],['#5a3a2e','A dim pad is a silent step inside the loop'],['#fff','White is the step playing right now']],
+  k:LEN.map((n,i)=>({n:`Row ${i+1}`,v:[4,7,5,3,4,3,2,2][i]/n,f:v=>`${Math.round(v*n)} of ${n}`,s:'How many steps play, spread evenly. The screen shows the loop as a circle'})),
+  init(){this.rot=LEN.map(()=>Math.floor(rnd(0,4)));this.fl=LEN.map(()=>0)},
+  on(r,s){const n=LEN[r],p=Math.round(K[r]*n);return ((((s-this.rot[r])%n+n)%n)*p)%n<p},
+  step(){for(let r=0;r<H;r++){const s=tick%LEN[r];if(this.on(r,s)){this.fl[r]=1;hit(note(11-r+(s%3?0:2),40),.55,r>5?.5:.24,r%2?'square':'triangle',900+r*260)}}},
+  frame(dt){this.fl=this.fl.map(v=>Math.max(0,v-dt*5))},
+  press(x,y){if(x<LEN[y])this.rot[y]=x;hit(note(11-y,40),.6)},
+  pad(x,y){const n=LEN[y];if(x>=n)return null;const h=HUE[y],here=(tick%n)===x;if(here)return this.on(y,x)?'#ffffff':'#9a958c';return this.on(y,x)?hsl(h,95,58):hsl(h,45,20)},
+  screen(c,i){const n=LEN[i],h=HUE[i],cx=86,cy=124,R=66,P=[];
+    for(let s=0;s<n;s++){const a=s/n*TAU-TAU/4,x=cx+R*Math.cos(a),y=cy+R*Math.sin(a);if(this.on(i,s))P.push([x,y])}
+    if(P.length>1){c.fillStyle=hsl(h,80,14+this.fl[i]*26);c.beginPath();P.forEach((p,j)=>j?c.lineTo(...p):c.moveTo(...p));c.closePath();c.fill();line(c,[...P,P[0]],hsl(h,90,55),4)}
+    for(let s=0;s<n;s++){const a=s/n*TAU-TAU/4,x=cx+R*Math.cos(a),y=cy+R*Math.sin(a),o=this.on(i,s);dot(c,x,y,o?9:5,o?hsl(h,95,62):'#4b4a46')}
+    const a=(tick%n)/n*TAU-TAU/4;line(c,[[cx,cy],[cx+R*Math.cos(a),cy+R*Math.sin(a)]],'#fff',4)}
+};
+const BUOY=[[2,2],[6,5],[9,1],[13,4],[4,6],[11,6]];
+const tide={
+  tab:'Tide', name:'Tide: ripples that ring when they touch',
+  what:'The pads are a pool of water. Press anywhere to drop a stone, and a ripple spreads across the grid. Whenever a ripple reaches one of the six orange buoys, that buoy plays its note, so where you press decides the melody. All eight screens join into one wide view of the sea.',
+  key:[['#35b6e8','Blue shows the height of the water, and white is a crest'],['#ff6b4a','Orange pads are buoys, each with its own note'],['#0d3a52','Dark blue is still water']],
+  k:[{n:'Drops',v:.45,f:v=>v<.03?'Off':`${(v*8).toFixed(1)}/bar`,s:'How often a stone falls by itself'},{n:'Speed',v:.45,f:v=>`${Math.round(mix(2,14,v))} pads/s`,s:'How fast ripples travel, so how far apart the notes are'},{n:'Fade',v:.55,f:v=>`${mix(1,6,v).toFixed(1)} s`,s:'How long a ripple lasts'},{n:'Swell',v:.4,f:v=>`${Math.round(v*100)}%`,s:'Slow waves underneath, a soft drone'},{n:'Width',v:.4,f:v=>`${mix(1.5,6,v).toFixed(1)} pads`,s:'Distance between crests'},{n:'Tone',v:.55,f:v=>`${Math.round(mix(400,5000,v))} Hz`,s:'How bright the notes are'},{n:'Root',v:.4,f:v=>['C','D','E','F','G','A','B'][Math.min(6,Math.floor(v*7))],s:'The key everything is tuned to'},{n:'Hold',v:.5,f:v=>`${mix(.2,2.5,v).toFixed(1)} s`,s:'How long each note rings'}],
+  init(){this.d=[];this.lit=BUOY.map(()=>0);[[4,3],[12,5]].forEach(p=>this.drop(...p))},
+  drop(x,y){this.d.push({x,y,t:now,h:BUOY.map(()=>false)});if(this.d.length>7)this.d.shift()},
+  h(x,y){const sp=mix(2,14,K[1]),fa=mix(1,6,K[2]),wl=mix(1.5,6,K[4]);let v=Math.sin(x*.5+now*1.1+y*.3)*.25*K[3]+tilt*(x-7.5)/7.5*.75;for(const d of this.d){const a=now-d.t,r=Math.hypot(x-d.x,y-d.y),q=a*sp-r;if(q>0&&q<wl*2.2)v+=Math.sin(q/wl*TAU)*Math.exp(-a/fa*1.6)*(1-q/(wl*2.2))*1.3}return v},
+  step(){if(tick%16===0||Math.random()<K[0]*.12)if(K[0]>.03)this.drop(Math.floor(rnd(0,16)),Math.floor(rnd(0,8)))},
+  frame(dt){const sp=mix(2,14,K[1]),fa=mix(1,6,K[2]);this.d=this.d.filter(d=>now-d.t<fa*1.8);this.lit=this.lit.map(v=>Math.max(0,v-dt*1.6));
+    for(const d of this.d)BUOY.forEach((b,i)=>{if(!d.h[i]&&(now-d.t)*sp>=Math.hypot(b[0]-d.x,b[1]-d.y)){d.h[i]=true;this.lit[i]=1;const a=Math.exp(-(now-d.t)/fa*1.6);if(a>.08)hit(note([5,7,8,10,12,14][i],[36,38,40,41,43,45,47][Math.min(6,Math.floor(K[6]*7))]+9),.7*a,mix(.2,2.5,K[7]),'sine',mix(400,5000,K[5]))}})},
+  press(x,y){this.drop(x,y)},
+  pad(x,y){const b=BUOY.findIndex(p=>p[0]===x&&p[1]===y);if(b>=0)return hsl(mix(12,30,this.lit[b]),100,mix(50,88,this.lit[b]));const v=this.h(x,y);return hsl(198,mix(75,95,clamp(v)),clamp(17+v*52,8,94))},
+  screen(c,i){const g=c.createLinearGradient(0,0,0,246);g.addColorStop(0,'#04202e');g.addColorStop(1,'#0b4a63');c.fillStyle=g;c.fillRect(0,0,SW,246);
+    dot(c,SW*5.6/span-i*SW/span,54,30,'#ffd9a8');
+    [[.35,'#11708f',95],[.7,'#1f9cc4',130],[1,'#62d3f2',168]].forEach(([m,col,y0],L)=>{c.fillStyle=col;c.beginPath();c.moveTo(-8,246);for(let p=-8;p<=SW+8;p+=8){const gx=(i+(p/SW-.5)*span+.5)/8*15.9;let v=this.h(gx,1.5+L*2.4);c.lineTo(p,y0-v*46-Math.sin(gx*.9+now*(.6+L*.3)+L)*5)}c.lineTo(SW+8,246);c.fill()})}
+};
+const life={
+  tab:'Colony', name:'Colony: cells that live, die and sing',
+  what:'The pads run the Game of Life. A cell survives with two or three neighbors, and a new one is born wherever exactly three meet. Each birth plays a note: left to right is low to high. Draw your own cells by pressing pads, then let the colony write the music.',
+  key:[['#fff2a8','Pale yellow is a cell born just now, playing its note'],['#ff6b4a','Cells turn orange, then red, as they survive'],['#8a2468','Purple cells are the oldest']],
+  k:[{n:'Pace',v:.45,f:v=>['1/2','1/4','1/8','1/16'][Math.min(3,Math.floor(v*4))],s:'How often a new generation arrives. Shows the count'},{n:'Voices',v:.4,f:v=>`${1+Math.round(v*7)} notes`,s:'Most notes at once. Shows population over time'},{n:'Luck',v:.25,f:v=>`${Math.round(v*100)}%`,s:'Chance of a stray cell appearing, so it never dies out'},{n:'Scale',v:.3,f:v=>['Minor','Low','High'][Math.min(2,Math.floor(v*3))],s:'Range of notes. The ladder shows what is sounding'},{n:'Ring',v:.4,f:v=>`${mix(.1,1.6,v).toFixed(1)} s`,s:'Note length'},{n:'Tone',v:.5,f:v=>`${Math.round(mix(400,5000,v))} Hz`,s:'Filter. Shows the curve'},{n:'Age',v:.6,f:v=>`${2+Math.round(v*18)} gens`,s:'How fast colors change. Shows cells by age'},{n:'Level',v:.7,f:v=>`${Math.round(v*100)}%`,s:'Volume, with a live scope'}],
+  init(){this.g=Array.from({length:128},()=>Math.random()<.33?1:0);this.n=0;this.hist=[];this.nt=[]},
+  step(){const ev=[8,4,2,1][Math.min(3,Math.floor(K[0]*4))];if(tick%ev)return;const G=this.g,N=[];this.nt=[];
+    for(let y=0;y<H;y++)for(let x=0;x<W;x++){let s=0;for(let a=-1;a<2;a++)for(let b=-1;b<2;b++)if(a||b)s+=G[((y+a+H)%H)*W+(x+b+W)%W]>0;const v=G[y*W+x];N.push(v?(s===2||s===3?v+1:0):s===3?1:0);if(!v&&s===3)this.nt.push(x)}
+    if(Math.random()<K[2]||!N.some(v=>v)){const x=Math.floor(rnd(1,14)),y=Math.floor(rnd(1,6));[[0,0],[1,0],[2,0],[2,-1],[1,-1]].slice(0,4).forEach(([a,b])=>N[(y+b)*W+x+a]=1)}
+    this.g=N;this.n++;this.hist.push(N.filter(v=>v).length);if(this.hist.length>40)this.hist.shift();
+    const o=[0,-5,5][Math.min(2,Math.floor(K[3]*3))];this.nt=[...new Set(this.nt)].sort(()=>Math.random()-.5).slice(0,1+Math.round(K[1]*7));this.nt.forEach(x=>hit(note(x+3+o,40),.5*K[7],mix(.1,1.6,K[4]),'triangle',mix(400,5000,K[5])))},
+  frame(){},press(x,y){const i=y*W+x;this.g[i]=this.g[i]?0:1;hit(note(x+3,40),.5)},
+  pad(x,y){const v=this.g[y*W+x];if(!v)return null;if(v===1)return'#fff2a8';const t=clamp((v-1)/(2+K[6]*18));return hsl(mix(24,-42,t),mix(100,65,t),mix(58,34,t))},
+  screen(c,i){const col='#ff8a5c';
+    if(i===0){c.fillStyle=col;c.textAlign='center';c.font='700 78px "Barlow Semi Condensed",sans-serif';c.fillText(this.n%1000,86,130);c.fillStyle='#8c857a';c.font='600 24px "Barlow Semi Condensed",sans-serif';c.fillText('generation',86,170)}
+    if(i===1)this.hist.slice(-28).forEach((v,j)=>{c.fillStyle=j===27?'#fff2a8':col;c.fillRect(12,14+j*8,Math.max(3,v*2.4),5)});
+    if(i===2){for(let a=0;a<5;a++)for(let b=0;b<3;b++)dot(c,43+b*43,38+a*43,13,Math.sin(a*7.3+b*3.1)*.5+.5<K[2]?'#fff2a8':'#2e2b28')}
+    if(i===3)for(let n=0;n<16;n++){c.fillStyle=this.nt.includes(15-n)?'#fff2a8':n%5?'#3a3430':'#5d5149';c.fillRect(20,12+n*14.4,132,10)}
+    if(i===4){const e=mix(20,130,K[4]);c.fillStyle='#5a2a1c';c.beginPath();c.moveTo(16,226);c.lineTo(24,34);c.quadraticCurveTo(30+e*.3,200,26+e,226);c.fill();line(c,[[16,226],[24,34]],col);c.beginPath();c.moveTo(24,34);c.quadraticCurveTo(30+e*.3,200,26+e,226);c.stroke()}
+    if(i===5){const x=mix(30,130,K[5]);c.fillStyle='#5a2a1c';c.beginPath();c.moveTo(0,90);c.lineTo(x-24,90);c.quadraticCurveTo(x,30,x+30,226);c.lineTo(0,226);c.fill();c.strokeStyle=col;c.lineWidth=4;c.beginPath();c.moveTo(0,90);c.lineTo(x-24,90);c.quadraticCurveTo(x,30,x+30,226);c.stroke()}
+    if(i===6){const b=[0,0,0,0,0,0];this.g.forEach(v=>{if(v)b[Math.min(5,v-1)]++});b.forEach((v,j)=>{c.fillStyle=hsl(mix(48,-42,j/5),90,mix(70,36,j/5));c.fillRect(16,18+j*36,Math.max(4,Math.min(140,v*7)),26)})}
+    if(i===7){const P=[];for(let y=10;y<236;y+=5)P.push([86+Math.sin(y*.13+now*9)*Math.sin(y*.031+now)*66*(.12+level),y]);line(c,P,'#fff2a8',4)}}
+};
+const tape={
+  tab:'Tape', name:'Tape: eight loops at their own speeds',
+  what:'Each row is a short recording cut into 16 slices. The knob sets how fast that row plays, including backward, so one loop can crawl while another races. Press a pad to jump that row to a different slice, like scrubbing a tape by hand.',
+  key:[['#fff','White is where each tape is playing'],['#ffb84d','Bright pads are loud slices'],['#33291c','Dim pads are quiet ones']],
+  k:HUE.map((h,i)=>({n:['Drums','Bass','Voice','Piano','Rain','Street','Bell','Choir'][i],v:[.75,.75,.625,.875,.35,.25,.56,.69][i],f:v=>{const r=(v-.5)*4;return Math.abs(r)<.06?'Stopped':`${r<0?'◀':'▶'} ${Math.abs(r).toFixed(1)}×`},s:'Speed and direction. The screen scrolls its waveform'})),
+  init(){this.w=HUE.map((h,i)=>Array.from({length:16},(_,s)=>i===0?(s%4===0?1:s%2?.25:.55):clamp(.5+.45*Math.sin(s*(.5+i*.23)+rnd(0,6))+rnd(-.2,.2),.08)));this.p=HUE.map((_,i)=>i*2);this.fl=HUE.map(()=>0)},
+  step(){},
+  frame(dt){for(let i=0;i<8;i++){const r=(K[i]-.5)*4;if(Math.abs(r)<.06||!run)continue;const a=Math.floor(this.p[i]);this.p[i]=(this.p[i]+r*dt*bpm/60*4*.5+16)%16;const b=Math.floor(this.p[i]);if(a!==b){const v=this.w[i][b%16];if(v>.45)hit([55,55,220,330,880,140,660,262][i]*(1+(b%4)*.0)*2**((PENT[b%5])/12)*(i<2?.75+.25*Math.abs(r):Math.abs(r)>.9?1:.5),v*.4,i===0?.09:.28,['square','sawtooth','triangle','triangle','sine','sawtooth','sine','triangle'][i],[700,500,1600,2600,5000,500,5000,1300][i])}}},
+  press(x,y){this.p[y]=x},
+  pad(x,y){if(Math.floor(this.p[y])%16===x)return'#ffffff';const v=this.w[y][x];return hsl(HUE[y],mix(35,95,v),mix(12,60,v*v))},
+  screen(c,i){const h=HUE[i];for(let y=6;y<240;y+=6){const s=(this.p[i]+(y-123)/30+32)%16,a=Math.floor(s),f=s-a,v=mix(this.w[i][a],this.w[i][(a+1)%16],f)*(.62+.38*Math.abs(Math.sin(s*9.7+i)));c.fillStyle=Math.abs(y-123)<4?'#fff':hsl(h,90,Math.abs(y-123)<40?60:38);c.fillRect(86-v*72,y,v*144,3.5)}
+    c.fillStyle='#fff';c.fillRect(0,121,14,5);c.fillRect(158,121,14,5)}
+};
+const drop={
+  tab:'Drop', name:'Drop: rhythm from bouncing balls',
+  what:'Eight balls fall down the grid, one for each pair of columns. Each plays its note when it lands. A high drop takes longer to come back than a low one, so the rhythm comes from gravity, not from a clock. Press a pad to drop that ball from that height.',
+  key:[['#ff7ab8','Each ball has its own color, matching the screen above it'],['#fff','The bottom row flashes white when a ball lands'],['#4a2338','A fading trail shows where the ball has just been']],
+  k:HUE.map((h,i)=>({n:['A','C','D','E','G','A','C','D'][i]+(i<5?' low':' high'),v:[1,.82,.66,.9,.5,.74,.4,.58][i],f:v=>`${(v*7).toFixed(1)} pads`,s:'How high this ball bounces. The screen traces its path'})),
+  init(){this.t=HUE.map(()=>rnd(0,.6));this.fl=HUE.map(()=>0);this.tr=HUE.map(()=>[])},
+  per(i){return .3+Math.sqrt(K[i])*1.1},
+  y(i,t=this.t[i]){const q=t/this.per(i);return K[i]*7*4*q*(1-q)},
+  step(){},
+  frame(dt){for(let i=0;i<8;i++){this.fl[i]=Math.max(0,this.fl[i]-dt*4);if(run&&K[i]>.03){this.t[i]+=dt*bpm/104;if(this.t[i]>=this.per(i)){this.t[i]%=this.per(i);this.fl[i]=1;hit(note(i+5,33),.35+K[i]*.4,.5,'triangle',1200+K[i]*3000)}}}},
+  press(x,y){const i=x>>1;setK(i,clamp((7-y)/7,.05,1));this.t[i]=this.per(i)/2},
+  pad(x,y){const i=x>>1,b=this.y(i),r=7-y;if(r===0&&this.fl[i]>.1)return hsl(HUE[i],60,mix(40,97,this.fl[i]));const d=Math.abs(b-r);if(d<.55)return hsl(HUE[i],95,64);const back=this.y(i,Math.max(0,this.t[i]-.12));if(Math.abs(back-r)<.6)return hsl(HUE[i],55,24);if(r===0)return hsl(HUE[i],30,15);return null},
+  screen(c,i){const h=HUE[i],P=[];for(let x=0;x<=172;x+=4){let t=this.t[i]-(150-x)/90,p=this.per(i);t=((t%p)+p)%p;P.push([x,226-this.y(i,t)*28])}line(c,P.filter(p=>p[0]<=150),hsl(h,60,34),4);dot(c,150,226-this.y(i)*28,14,hsl(h,95,64));c.fillStyle=this.fl[i]>.1?'#fff':hsl(h,50,40);c.fillRect(0,238,SW,5)}
+};
+const P=[rings,tide,life,tape,drop];
+
+/* ---------- 3D model, in millimeters ---------- */
+const T=window.THREE, stage=$('stage');
+const PITCH=27.36; // mm between knobs, and between screen slices
+let frames,win='wide',rd,scene,cam,podL,podR,desk,link,tlink,tray,cord,podWire,floor,low=0,btns=[],tiny=[],pads=[],glow=[],knobs=[],scr=[],shell;
+const look={play:[0,.86,1],screens:[0,.42,.55],top:[0,1.52,1],side:[-.85,.5,1.08],back:[2.75,.5,1.08]};
+let az=.42,el=.72,zoom=1,to=null;
+const tgt=[0,26,6], tgtTo=[0,26,6];
+function rr(w,h,r){const s=new T.Shape(),x=-w/2,y=-h/2;s.moveTo(x+r,y);s.lineTo(x+w-r,y);s.quadraticCurveTo(x+w,y,x+w,y+r);s.lineTo(x+w,y+h-r);s.quadraticCurveTo(x+w,y+h,x+w-r,y+h);s.lineTo(x+r,y+h);s.quadraticCurveTo(x,y+h,x,y+h-r);s.lineTo(x,y+r);s.quadraticCurveTo(x,y,x+r,y);return s}
+const slab=(w,d,h,r,b)=>{const g=new T.ExtrudeGeometry(rr(w-2*b,d-2*b,r),{depth:h-2*b,bevelSize:b,bevelThickness:b,bevelSegments:3,curveSegments:6});g.translate(0,0,b);g.rotateX(-Math.PI/2);return g};
+function print(text,x,y,z,w,rear){const c=document.createElement('canvas');c.width=256;c.height=80;const g=c.getContext('2d');g.fillStyle='#2b2521';g.font='600 52px "Barlow Semi Condensed",sans-serif';g.textAlign='center';g.fillText(text,128,56,250);
+  const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;const m=new T.Mesh(new T.PlaneGeometry(w,w*80/256),new T.MeshBasicMaterial({map:t,transparent:true,depthWrite:false}));m.position.set(x,y,z);scene.add(m);if(rear===2)m.rotation.y=-Math.PI/2;else if(rear)m.rotation.y=Math.PI;else m.rotation.x=-Math.PI/2;return m}
+function build(){
+  rd=new T.WebGLRenderer({antialias:true,alpha:true});rd.setPixelRatio(Math.min(2,devicePixelRatio));rd.shadowMap.enabled=true;rd.shadowMap.type=T.PCFSoftShadowMap;
+  $('wait').remove();stage.append(rd.domElement);rd.domElement.setAttribute('role','img');rd.domElement.setAttribute('aria-label','3D rendering of the Visor synth');
+  scene=new T.Scene();cam=new T.PerspectiveCamera(26,1,50,4000);
+  scene.add(new T.HemisphereLight(0xfff4e4,0x2c5a58,1.5));
+  const sun=new T.DirectionalLight(0xfff0dc,2.1);sun.position.set(-190,330,150);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-330,right:380,top:220,bottom:-220,near:50,far:800});sun.shadow.bias=-.0006;sun.shadow.normalBias=.6;sun.shadow.radius=5;scene.add(sun);
+  floor=new T.Mesh(new T.PlaneGeometry(1400,1400),new T.ShadowMaterial({opacity:.38,color:0x031414}));floor.rotation.x=-Math.PI/2;floor.position.y=-3;floor.receiveShadow=true;scene.add(floor);
+  shell=new T.MeshStandardMaterial({color:0xe9dfca,roughness:.72});
+  const add=(g,m,x=0,y=0,z=0,p=scene)=>{const o=new T.Mesh(g,m);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;p.add(o);return o};
+  add(slab(250,160,24,6,1.6),shell,0,0,46);                       // low deck
+  const pr=new T.Shape();[[26.5,1.5],[26.5,23],[68.4,96.1],[109.5,96.1],[109.5,1.5]].forEach((p,i)=>i?pr.lineTo(...p):pr.moveTo(...p));
+  const bar=new T.ExtrudeGeometry(pr,{depth:247,bevelSize:1.5,bevelThickness:1.5,bevelSegments:3});
+  bar.applyMatrix4(new T.Matrix4().makeBasis(new T.Vector3(0,0,-1),new T.Vector3(0,1,0),new T.Vector3(1,0,0)));add(bar,shell,-123.5,0,0); // back bar
+  const dark=new T.MeshStandardMaterial({color:0x22201e,roughness:.8}),hot=new T.MeshStandardMaterial({color:0xff6b4a,roughness:.5}),metal=new T.MeshStandardMaterial({color:0xb9bcc0,roughness:.35,metalness:.6});
+  for(const x of[-105,105])for(const z of[111,-96])add(new T.CylinderGeometry(7,7,3,24),dark,x,-1.5,z);
+  // pads
+  const pg=slab(10,10,6,1.4,1);
+  const gc=document.createElement('canvas');gc.width=gc.height=64;{const c=gc.getContext('2d'),g=c.createRadialGradient(32,32,8,32,32,32);g.addColorStop(0,'rgba(255,255,255,.9)');g.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=g;c.fillRect(0,0,64,64)}
+  const gt=new T.CanvasTexture(gc),gg=new T.PlaneGeometry(23,23);gg.rotateX(-Math.PI/2);
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){const m=new T.MeshStandardMaterial({color:0xa9a294,roughness:.6}),px=-112.5+15*x,pz=-12.5+15*y;const o=add(pg,m,px,22.5,pz);o.userData={pad:[x,y]};pads.push(o);
+    const q=new T.Mesh(gg,new T.MeshBasicMaterial({map:gt,transparent:true,depthWrite:false,opacity:0}));q.position.set(px,24.25,pz);scene.add(q);glow.push(q)}
+  // screens on the tilted face
+  const face=new T.Group();face.position.set(0,24,-25);face.rotation.x=-Math.PI/6;scene.add(face);
+  const glass=new T.Mesh(new T.PlaneGeometry(240.5,68),new T.MeshStandardMaterial({color:0x0b0b0c,roughness:.25}));glass.position.set(0,40.7,.08);face.add(glass);
+  const sg=new T.PlaneGeometry(PITCH,54.72);
+  for(let i=0;i<8;i++){const cv=document.createElement('canvas');cv.width=240;cv.height=480;const tx=new T.CanvasTexture(cv);tx.colorSpace=T.SRGBColorSpace;tx.anisotropy=8;
+    const s=new T.Mesh(sg,new T.MeshBasicMaterial({map:tx}));s.position.set((i-3.5)*PITCH,40.7,.16);face.add(s);scr.push({c:cv.getContext('2d'),tx})}
+  // two frames that screw on over the panel
+  const plate=holes=>{const f=rr(250,85.4,2);for(const [x,w,h,q] of holes){const p=new T.Path(rr(w,h,q).getPoints(6).map(v=>new T.Vector2(v.x+x,v.y-2)));f.holes.push(p)}
+    const g=new T.ExtrudeGeometry(f,{depth:1.6,bevelEnabled:false}),m=add(g,shell,0,42.7,.1,face);
+    const sc=new T.CylinderGeometry(1.7,1.7,.7,20);sc.rotateX(Math.PI/2);for(const x of[-117,117])for(const y of[-39.5,37.6])add(sc,metal,x,y,1.7,m);return m};
+  frames={eight:plate([...Array(8)].map((_,i)=>[(i-3.5)*PITCH,24,50,2.6])),wide:plate([[0,220.2,55.9,1.5]])};frames.eight.visible=false;
+  // knobs
+  const kg=new T.LatheGeometry([[0,0],[10,0],[10,1.5],[9.4,2.5],[9.2,15.5],[8.2,16.8],[0,16.8]].map(p=>new T.Vector2(...p)),48),kr=new T.BoxGeometry(1,11,.9),kp=new T.BoxGeometry(1.7,.7,7);
+  const km=new T.MeshStandardMaterial({color:0x2d2a28,roughness:.55});
+  for(let i=0;i<8;i++){const g=new T.Group();g.position.set((i-3.5)*PITCH,97.8,-87);g.scale.set(.6,.88,.6);scene.add(g);const b=add(kg,km,0,0,0,g);b.userData={knob:i};
+    for(let j=0;j<20;j++){const a=j/20*TAU,r=add(kr,km,9.35*Math.sin(a),8.5,9.35*Math.cos(a),g);r.rotation.y=a;r.userData={knob:i}}
+    const p=add(kp,hot,0,16.9,-4.6,g);p.userData={knob:i};knobs.push(g)}
+  // four buttons along the front edge
+  const bg=slab(10,10,5,4.9,1),wg=slab(23.8,8.5,.8,1.4,.2),og=new T.PlaneGeometry(22.4,5.6);og.rotateX(-Math.PI/2);
+  for(let i=0;i<4;i++){const c=-107.21+59.378*i,m=new T.MeshStandardMaterial({color:0x2d2a28,roughness:.55}),o=add(bg,m,c,22,112.35);o.userData={btn:i};btns.push(m);
+    const w=add(wg,dark,c+29.69,23.8,112.35);w.userData={btn:i};
+    const cv=document.createElement('canvas');cv.width=256;cv.height=64;const tx=new T.CanvasTexture(cv);tx.colorSpace=T.SRGBColorSpace;tx.anisotropy=8;const q=new T.Mesh(og,new T.MeshBasicMaterial({map:tx}));q.position.set(c+29.69,24.75,112.35);scene.add(q);tiny.push({c:cv.getContext('2d'),tx})}
+  // back wall, at the build guide's positions
+  const back=(g,m,x,y)=>add(g,m,x,y,-111),box=(w,h,d,m,x,y)=>back(new T.BoxGeometry(w,h,d),m,x,y),rod=(a,d,n=28)=>{const g=new T.CylinderGeometry(a,a,d,n);g.rotateX(Math.PI/2);return g},tag=(t,x,y,w)=>print(t,x,y,-111.2,w,1);
+  const jk=rod(7,4,6),jh=rod(3.2,4.4),mk=rod(4,2.4),mh=rod(1.8,2.8);
+  for(const [t,x] of[['In',20],['Out R',50],['Out L',80]]){back(jk,metal,x,48);back(jh,dark,x,48);tag(t,x,60,18)}
+  for(const x of[-101,-61,-21]){box(18,9.4,1.2,dark,x,54);box(11,2,1.8,metal,x,54);for(const d of[-15,15])back(rod(2.6,1.6),metal,x+d,54);tag('USB',x,62,16)}
+  box(16.4,14.4,1.2,dark,-101,36.7);for(const d of[-12.5,12.5])back(rod(2.6,1.6),metal,-101+d,36.7);tag('Network',-101,24.5,22);
+  box(13.5,9,.8,dark,-.2,11.3);box(12.5,8.5,.8,dark,-14.8,11.3);box(12.5,8.5,.8,dark,-28.2,11.3);tag('Power',-.2,20.5,15);tag('HDMI',-21.5,20.5,15);
+  back(rod(6.2,3.4),hot,-8,38);tag('On',-8,28,15);
+  back(rod(6,14),dark,107,47);{const m=box(1.2,5,14.6,hot,107,49.4)}tag('Volume',107,60,20);
+  back(mk,metal,76,28);back(mh,dark,76,28);tag('Phones',76,19.5,20);
+  box(20.6,9.3,1,dark,100,25.6);for(let i=0;i<10;i++)box(.9,.9,1.8,metal,94.9+2.54*(i%5),24.3+2.54*(i>4));box(9,6.2,1,dark,100,11.7);tag('Expand',100,17.8,15);
+  for(let i=0;i<7;i++)box(3,18,.8,dark,-72.5+7*i,33);for(let i=0;i<33;i++)box(3,12,.8,dark,-112+7*i,73);
+  podL=new T.Group();podR=new T.Group();desk=new T.Group();for(const g of[podL,podR,desk]){g.visible=false;scene.add(g)}
+  const pg2=new T.ExtrudeGeometry(pr,{depth:57,bevelSize:1.5,bevelThickness:1.5,bevelSegments:3});pg2.applyMatrix4(new T.Matrix4().makeBasis(new T.Vector3(0,0,-1),new T.Vector3(0,1,0),new T.Vector3(1,0,0)));
+  const cone=new T.LatheGeometry([[0,-3],[7,-3.4],[8,-6],[20,-1],[22.5,1.6],[25,.6],[25,0]].map(p=>new T.Vector2(...p)),48);cone.rotateX(Math.PI/2);
+  const rim=new T.TorusGeometry(25,1.3,12,48),hole=new T.CircleGeometry(25,48),dm=dark.clone();dm.side=T.DoubleSide;
+  for(const [g,x] of[[podL,-158],[podR,158]]){add(pg2,shell,x-28.5,0,0,g);const pf=new T.Group();pf.position.copy(face.position);pf.rotation.copy(face.rotation);g.add(pf);const h=new T.Mesh(hole,dark);h.position.set(x,36,.2);pf.add(h);add(cone,dm,x,36,6.4,pf);add(rim,hot,x,36,.8,pf);
+    const sj=add(new T.BoxGeometry(9,9,2),hot,x,46,-111.4,g);add(new T.BoxGeometry(5,5,2.6),dark,x,46,-111.4,g);g.add(print('Speaker',x,56,-111.2,20,1))}
+  // the left speaker holds the amplifier, volume, USB-C power and an audio input
+  add(new T.CylinderGeometry(8,8.6,11,28),km,-163,91.5,-86,podL);add(new T.BoxGeometry(1.6,.6,6),hot,-163,97.2,-89,podL);
+  add(new T.BoxGeometry(10,4,1.4),dark,-146,20,-111,podL);const aj=add(mk,metal,-170,20,-111,podL),ah=add(mh,dark,-170,20,-111,podL);
+  podL.add(print('USB-C',-146,30,-111.2,20,1),print('Audio in',-170,30,-111.2,22,1));
+  const cable=(pts,m,g,w=1.9)=>add(new T.TubeGeometry(new T.CatmullRomCurve3(pts.map(([x,y,z])=>new T.Vector3(x,y,z<=-90?z-21:z))),60,w,10),m,0,0,0,g),wire=new T.MeshStandardMaterial({color:0xf3eadb,roughness:.7});
+  podWire=new T.Group();podL.add(podWire);add(new T.BoxGeometry(11,6,16),wire,-146,20,-120,podWire);cable([[-146,20,-106],[-146,16,-122],[-150,1,-142],[-172,0,-170],[-215,0,-196],[-270,0,-205]],wire,podWire);
+  // from the synth's two outputs to the left speaker, and on to the right one
+  link=new T.Group();link.visible=false;scene.add(link);
+  cable([[80,48,-92],[80,45,-106],[66,8,-118],[0,0,-126],[-100,0,-126],[-164,10,-112],[-170,20,-92]],dark,link,1.4);cable([[50,48,-92],[50,45,-106],[46,14,-116],[24,2,-123]],dark,link,1.4);
+  cable([[-158,46,-92],[-158,42,-106],[-140,3,-122],[-70,0,-128],[70,0,-128],[140,3,-122],[158,42,-106],[158,46,-92]],hot,link,1.6);
+  cable([[127.5,46,-68],[128,40,-81],[150,14,-88],[196,14,-88],[218,40,-81],[218.5,46,-68]],hot,desk,1.6);
+  // the synth's own USB-C power cable, always plugged in
+  cord=new T.Group();scene.add(cord);add(new T.BoxGeometry(11,6,16),wire,-.2,11.3,-120);cable([[-.2,11.3,-106],[-.2,9,-122],[2,1,-146],[10,0,-180],[34,0,-215],[80,0,-235]],wire,cord);
+  // optional tray: a thin subwoofer box with a shallow recess that everything sits in
+  tray=new T.Group();tray.visible=false;scene.add(tray);
+  const tm=new T.MeshStandardMaterial({color:0xcdbf9f,roughness:.8});
+  add(slab(396,257,36,10,1.6),tm,0,-39,7.5,tray);
+  const lip=rr(396,257,10),fp=new T.Path(),c0=1.2; // recess follows the outline of the synth and speakers
+  [[-188-c0,-118.5-c0],[-188-c0,-32.5+c0],[-125-c0,-32.5+c0],[-125-c0,118.5+c0],[125+c0,118.5+c0],[125+c0,-32.5+c0],[188+c0,-32.5+c0],[188+c0,-118.5-c0]].forEach(([x,z],i)=>i?fp.lineTo(x,-z):fp.moveTo(x,-z));fp.closePath();
+  lip.holes.push(fp);const lg=new T.ExtrudeGeometry(lip,{depth:5.4,bevelEnabled:false,curveSegments:8});lg.rotateX(-Math.PI/2);add(lg,shell,0,-3,7.5,tray);
+  add(new T.BoxGeometry(210,9,1.2),dark,0,-23,136,tray);for(let k=-4;k<5;k++)add(new T.BoxGeometry(1.6,9,1.8),tm,k*21,-23,136,tray); // air slot
+  const bk=new T.CylinderGeometry(8,8.6,9,28);bk.rotateX(Math.PI/2);add(bk,km,158,-22,140,tray);add(new T.BoxGeometry(1.6,6,.8),hot,158,-19,144.8,tray);
+  for(const x of[-175,175])for(const z of[-101,116])add(new T.CylinderGeometry(9,9,4,24),dark,x,-41,z,tray);
+  for(const x of[-109,-135]){add(mk,metal,x,-20,-121.4,tray);add(mh,dark,x,-20,-121.4,tray)}
+  add(new T.BoxGeometry(10,4,1.4),dark,-160,-20,-121.4,tray);add(jh,dark,60,-20,-121.4,tray);
+  tray.add(print('In',-109,-10,-121.6,18,1),print('Out',-135,-10,-121.6,18,1),print('5 V out',-162,-10,-121.6,20,1),print('Tray power',60,-10,-121.6,28,1));
+  tlink=new T.Group();tlink.visible=false;scene.add(tlink);
+  cable([[80,48,-92],[80,44,-108],[60,-10,-122],[-60,-24,-122],[-104,-24,-112],[-109,-20,-102]],dark,tlink,1.4);cable([[50,48,-92],[50,44,-108],[40,-6,-120],[10,-19,-122]],dark,tlink,1.4);
+  cable([[-135,-20,-102],[-137,-18,-114],[-154,2,-120],[-170,18,-106],[-170,20,-92]],dark,tlink,1.4);
+  cable([[-160,-20,-102],[-160,-16,-116],[-150,4,-122],[-146,18,-108],[-146,20,-92]],wire,tlink,1.7);
+  cable([[-158,46,-92],[-158,42,-108],[-136,-26,-128],[-60,-40,-134],[60,-40,-134],[136,-26,-128],[158,42,-108],[158,46,-92]],hot,tlink,1.6);
+  add(new T.BoxGeometry(11,6,16),wire,-.2,11.3,-120,tlink);cable([[-.2,11.3,-106],[-.2,6,-124],[0,-38,-152],[-14,-41,-190],[-50,-41,-225]],wire,tlink);
+  cable([[60,-20,-102],[60,-24,-120],[66,-40,-146],[90,-41,-190],[130,-41,-225]],dark,tlink,2);
+  // on their own: any phone or player plugs into the audio input
+  add(slab(70,140,8,9,1.2),dark,120,-2.6,140,desk);const ps2=new T.Mesh(new T.PlaneGeometry(62,130),new T.MeshBasicMaterial({color:0x12484a}));ps2.rotation.x=-Math.PI/2;ps2.position.set(120,5.7,140);desk.add(ps2);
+  for(let k=0;k<13;k++){const b=new T.Mesh(new T.PlaneGeometry(2.4,8+22*Math.abs(Math.sin(k*1.7))),new T.MeshBasicMaterial({color:0xff6b4a}));b.rotation.x=-Math.PI/2;b.position.set(96+k*4,5.9,140);desk.add(b)}
+  desk.position.x=60;cable([[116.5,20,-68],[116.5,19,-82],[108,1,-89],[92,-1,-76],[84,-1,-10],[86,-1,34],[104,0,56],[120,1,70]],dark,desk,1.4);
+}
+const tmp=new Map(),col=s=>{let c=tmp.get(s);if(!c){c=new T.Color(s);if(tmp.size>900)tmp.clear();tmp.set(s,c)}return c};
+const OFF=()=>col('#a9a294'),ZERO=()=>col('#000');
+function css(s){return s.replace(/hsl\((-?[\d.]+) ([\d.]+)% ([\d.]+)%\)/,(_,h,a,l)=>`hsl(${Math.round((+h+360)%360)},${Math.round(a)}%,${Math.round(l)}%)`)}
+function paintPads(){const p=P[cur],hslv={};for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=y*W+x,m=pads[i].material,s=p.pad(x,y);
+  if(!s){m.color.copy(col('#c3c5c1'));m.emissive.copy(ZERO());glow[i].material.opacity=0;continue}
+  const c=col(css(s));m.color.copy(col('#5b5a56'));m.emissive.copy(c);m.emissiveIntensity=1.15;c.getHSL(hslv);glow[i].material.color.copy(c);glow[i].material.opacity=clamp((hslv.l-.18)*1.7,0,.75)}}
+function paintScreens(){const p=P[cur],wide=win==='wide',w=wide?240:210,h=wide?480:438,ox=(240-w)/2,oy=(480-h)/2,k0=w/SW,top=oy+h-74*k0;span=wide?1:.877;
+  scr.forEach((s,i)=>{const c=s.c,k=p.k[i];c.setTransform(1,0,0,1,0,0);c.fillStyle='#000';c.fillRect(0,0,240,480);
+    const fill=p===tide,ky=fill?(top-oy)/246:k0;c.save();c.setTransform(k0,0,0,ky,ox,fill?oy:oy+(top-oy-246*k0)/2);c.beginPath();c.rect(0,0,SW,246);c.clip();p.screen(c,i);c.restore();
+    c.setTransform(k0,0,0,k0,ox,top-246*k0);label(c,k.n,k.f(K[i]),p===rings||p===tape||p===drop?hsl(HUE[i],95,66):p===tide?'#62d3f2':'#ff8a5c');s.tx.needsUpdate=true})}
+
+/* ---------- buttons: shift, patch, play, record ---------- */
+let tilt=0, mode='off', from={}, hop=1; // tilt springs back; hop runs 0 to 1 while the speakers move
+let shift=false, rec=false, loop=[];
+function touch(x,y){if(rec)loop.push({t:tick%32,x,y,at:tick});P[cur].press(x,y)}
+function replay(){for(const e of loop)if(e.t===tick%32&&e.at!==tick)P[cur].press(e.x,e.y)}
+const ACT={
+  shift:['Shift',()=>shift=!shift,()=>shift&&'#ffffff'],
+  patch:['Patch',()=>choose((cur+1)%5)],
+  back:['Back',()=>{choose((cur+4)%5);shift=false}],
+  play:['Play',()=>{run=!run;playText()},()=>run&&'#3fd68a'],
+  rec:['Record',()=>rec=!rec,()=>rec?(now*3%1<.6||!run)&&'#ff3b30':loop.length&&'#ff9d3b'],
+  clear:['Clear',()=>{loop=[];rec=false}],
+  fresh:['New',()=>P[cur].init()],
+  dice:['Surprise',()=>K.forEach((_,i)=>setK(i,rnd(.1,.95)))],
+  fast:['Double',()=>{fast=!fast},()=>fast&&'#62d3f2'],
+  special:['Special',()=>P[cur].sp[1]()]
+};
+let fast=false;
+rings.sp=['Line up',()=>{rings.rot=LEN.map(()=>0);tick=0}];
+tide.sp=['Calm',()=>tide.d=[]];
+life.sp=['Seed',()=>{for(let i=0;i<14;i++)life.g[Math.floor(rnd(0,128))]=1}];
+tape.sp=['Reverse',()=>K.forEach((v,i)=>setK(i,1-v))];
+drop.sp=['Together',()=>{drop.t=HUE.map(()=>0)}];
+let asg=P.map((p,i)=>i?['shift','patch','special','rec']:['shift','patch','play','rec']);
+// while Shift is on, a button shows and does its second job
+const second={patch:'back',rec:'clear',special:'play',play:'special',fresh:'dice'};
+const act=i=>{const a=asg[cur][i];return shift&&second[a]||a};
+const word=a=>a==='special'?P[cur].sp[0]:a==='play'?(run?'Pause':'Play'):a==='rec'&&rec?'Recording':ACT[a][0];
+function push(i){ACT[act(i)][1]()}
+function paintBtns(){btns.forEach((m,i)=>{const c=ACT[act(i)][2]?.()||0;m.color.set(c||'#2d2a28');m.emissive.set(c||'#000');m.emissiveIntensity=.7})}
+function paintTiny(){tiny.forEach((s,i)=>{const c=s.c;c.fillStyle='#000';c.fillRect(0,0,256,64);c.fillStyle='#e9f6ff';c.font='600 50px "Barlow Semi Condensed",sans-serif';c.textAlign='center';c.fillText(word(act(i)),128,49,244);s.tx.needsUpdate=true})}
+function drawAsg(){$('asg').innerHTML=asg[cur].map((a,i)=>`<label for="a${i}">Button ${i+1}<select id="a${i}">${Object.keys(ACT).map(k=>`<option value="${k}"${k===a?' selected':''}>${k==='special'?P[cur].sp[0]:ACT[k][0]}</option>`).join('')}</select></label>`).join('')}
+
+/* ---------- page ---------- */
+function setK(i,v){K[i]=clamp(v);P[cur].k[i].v=K[i];const r=$('k'+i);if(r){r.value=Math.round(K[i]*100);$('o'+i).textContent=P[cur].k[i].f(K[i])}}
+function choose(i){cur=i;const p=P[i];K=p.k.map(k=>k.v);tick=0;loop=[];rec=false;p.init();
+  [...$('tabs').children].forEach((b,j)=>b.setAttribute('aria-pressed',j===i));$('name').textContent=p.name;$('what').textContent=p.what;
+  $('key').innerHTML=p.key.map(([c,t])=>`<li><i style="background:${c}"></i><span>${t}</span></li>`).join('');
+  $('strips').innerHTML=p.k.map((k,j)=>`<div><label for="k${j}">${k.n}</label><output id="o${j}" for="k${j}">${k.f(K[j])}</output><input id="k${j}" type="range" min="0" max="100" value="${Math.round(K[j]*100)}"><p>${k.s}</p></div>`).join('');
+  drawAsg();
+}
+$('tabs').innerHTML=P.map((p,i)=>`<button id="p${i}" data-i="${i}">${p.tab}</button>`).join('');
+$('asg').onchange=e=>asg[cur][+e.target.id.slice(1)]=e.target.value;
+$('tabs').onclick=e=>{const b=e.target.closest('button');if(b)choose(+b.dataset.i)};
+$('strips').oninput=e=>setK(+e.target.id.slice(1),e.target.value/100);
+$('views').innerHTML=[['play','Player'],['screens','Screens'],['top','Top'],['side','Side'],['back','Back']].map(([v,n])=>`<button data-v="${v}">${n}</button>`).join('');
+$('views').onclick=e=>{const v=e.target.closest('button')?.dataset.v;if(v)go(v)};
+function go(v){to=look[v];const t=v==='screens'?[0,60,-45]:[0,mode==='tray'?0:26,6];t.forEach((n,i)=>tgtTo[i]=n)}
+const playText=()=>$('play').textContent=run?'Pause':'Play';playText();
+$('fr').onclick=e=>{const f=e.target.dataset?.f;if(!f)return;win=f;if(frames)for(const k in frames)frames[k].visible=k===f;[...$('fr').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===f))};
+const SPOT={off:{l:[0,130,0],r:[0,130,0]},on:{l:[0,0,0],r:[0,0,0]},tray:{l:[0,0,0],r:[0,0,0]},own:{l:[345.5,0,45],r:[120.5,0,45]}};
+$('spk').onclick=e=>{const m=e.target.dataset?.m;if(!m||m===mode||!podL)return;from=mode==='off'?SPOT.off:SPOT[mode];mode=m;hop=still?1:0;podL.visible=podR.visible=true;desk.visible=link.visible=tlink.visible=false;[...$('spk').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===m));if(m!=='off'&&(to===null))go('play')};
+function movePods(dt){hop=Math.min(1,hop+dt/1.15);const e=hop*hop*(3-2*hop),far=mode==='own'||from===SPOT.own,T0=from.l?from:SPOT.off;
+  for(const [g,k] of[[podL,'l'],[podR,'r']]){const a=T0[k],b=SPOT[mode][k];g.position.set(mix(a[0],b[0],e),mix(a[1],b[1],e)+(far?150*Math.sin(Math.PI*e):0),mix(a[2],b[2],e))}
+  if(hop===1){podL.visible=podR.visible=mode!=='off';desk.visible=mode==='own';link.visible=mode==='on';tlink.visible=mode==='tray'}
+  low+=((mode==='tray'?1:0)-low)*(still?1:Math.min(1,dt*4));if(Math.abs(low-(mode==='tray'))<.002)low=mode==='tray'?1:0;floor.position.y=-3-40*low;tray.visible=low>0;tray.position.y=-46*(1-low);cord.visible=podWire.visible=mode!=='tray'&&low<.05}
+$('play').onclick=()=>{run=!run;playText()};
+$('again').onclick=()=>P[cur].init();
+$('tempo').oninput=e=>{bpm=+e.target.value;$('bpm').textContent=bpm};
+$('sound').onclick=()=>{if(!ac)wake();ac.resume();hear=!hear;$('sound').setAttribute('aria-pressed',hear);$('sound').textContent=hear?'Sound is on':'Sound is off'};
+
+function boot(d){
+  if(d?.k)P.forEach((p,i)=>p.k.forEach((k,j)=>{const v=d.k[i]?.[j];if(typeof v==='number')k.v=v}));
+  if(d?.asg?.length===5)asg=d.asg.map((a,i)=>a.map((v,j)=>ACT[v]?v:asg[i][j]));
+  choose(P[d?.cur]?d.cur:0);
+  if(!T){$('wait').textContent='The 3D view could not load. The patches are described below.';return}
+  try{build()}catch(e){const w=$('wait');if(w)w.textContent='This browser can\'t show the 3D view. The patches are described below.';return}
+  const el3=rd.domElement,ray=new T.Raycaster(),v2=new T.Vector2();let drag=null;
+  const pick=e=>{const b=el3.getBoundingClientRect();v2.set((e.clientX-b.left)/b.width*2-1,1-(e.clientY-b.top)/b.height*2);ray.setFromCamera(v2,cam);return ray.intersectObjects(scene.children,true).find(h=>h.object.material.type!=='ShadowMaterial'&&!h.object.material.map)?.object.userData||{}};
+  el3.onpointerdown=e=>{const u=pick(e);el3.setPointerCapture(e.pointerId);drag={x:e.clientX,y:e.clientY,knob:u.knob,pad:u.pad||(u.btn!=null)};if(u.pad)touch(...u.pad);if(u.btn!=null)push(u.btn)};
+  el3.onpointermove=e=>{if(!drag){const u=e.pointerType==='mouse'?pick(e):{};el3.style.cursor=u.pad||u.btn!=null?'pointer':u.knob!=null?'ew-resize':'grab';return}
+    const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.x=e.clientX;drag.y=e.clientY;
+    if(drag.knob!=null)setK(drag.knob,K[drag.knob]+(dx-dy)/(shift?1100:220));else if(!drag.pad){to=null;az-=dx*.007;el=clamp(el+dy*.006,.12,1.53)}};
+  el3.onpointerup=el3.onpointercancel=()=>drag=null;
+  const size=()=>{const w=stage.clientWidth,h=stage.clientHeight;rd.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()};
+  const ro=new ResizeObserver(size);ro.observe(stage);size();
+  let last=performance.now(),acc=0,sc=1,wide=1,lean=0;
+  const loop=t=>{const dt=Math.min(.05,(t-last)/1000);last=t;const p=P[cur];
+    if(run){now+=dt;acc+=dt*bpm/60*4*(fast?2:1);while(acc>=1){acc--;tick++;p.step();replay()}p.frame(dt);level*=.93}
+    if(to){const s=still?1:.09;let a=((to[0]-az+Math.PI)%TAU+TAU)%TAU-Math.PI;az+=a*s;el+=(to[1]-el)*s;zoom+=(to[2]-zoom)*s;if(Math.abs(a)+Math.abs(to[1]-el)+Math.abs(to[2]-zoom)<.002)to=null}
+    for(let i=0;i<3;i++)tgt[i]+=(tgtTo[i]-tgt[i])*(still?1:.09);
+    movePods(dt);wide+=(({off:1,on:1.28,own:1.56,tray:1.42})[mode]-wide)*(still?1:.09);tgtTo[0]=mode==='own'?88:0;lean+=(tilt-lean)*.2;cam.up.set(Math.sin(lean*.22),Math.cos(lean*.22),0);const D=zoom*wide*Math.max(645,790/cam.aspect);cam.position.set(tgt[0]+D*Math.sin(az)*Math.cos(el),tgt[1]+D*Math.sin(el),tgt[2]+D*Math.cos(az)*Math.cos(el));cam.lookAt(...tgt);
+    paintPads();paintBtns();sc+=dt;if(sc>.033){sc=0;paintScreens();paintTiny()}
+    knobs.forEach((k,i)=>k.rotation.y=-(K[i]-.5)*4.9);
+    rd.render(scene,cam);requestAnimationFrame(loop)};
+  if(still)for(let i=0;i<6;i++){tick++;P[cur].step()}
+  requestAnimationFrame(loop);
+}
+const hot=window.claude?.hot;hot?.snapshot(()=>({cur,asg,k:P.map(p=>p.k.map(k=>k.v))}));
+hot?.ready?hot.ready(boot):boot(hot?.data);
+}
+</script>
+</body>
+</html>

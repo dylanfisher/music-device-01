@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Visor patches</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/vendor/fonts/barlow/400.css"><link rel="stylesheet" href="/vendor/fonts/barlow/500.css"><link rel="stylesheet" href="/vendor/fonts/barlow/600.css">
+<link rel="stylesheet" href="/vendor/fonts/barlow-semi-condensed/500.css"><link rel="stylesheet" href="/vendor/fonts/barlow-semi-condensed/600.css"><link rel="stylesheet" href="/vendor/fonts/barlow-semi-condensed/700.css">
+<style>
+:root{--bg:#113c3c;--deep:#0b2c2d;--ink:#f3eadb;--soft:#b5cbc4;--hot:#ff6b4a;--line:#2f5b59}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;color-scheme:dark;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,button,.lab{font-family:"Barlow Semi Condensed",Barlow,system-ui,sans-serif}
+h1{font-size:clamp(32px,4.4vw,48px);line-height:1.05;margin:0;font-weight:700}
+h2{font-size:clamp(24px,2.8vw,32px);line-height:1.1;margin:0 0 8px;font-weight:700}
+h3{font-size:20px;line-height:1.2;margin:0 0 6px;font-weight:600}
+p{margin:0;max-width:68ch;color:var(--soft)}
+.in{max-width:1240px;margin:auto;padding-inline:20px}
+button{min-height:44px;border:0;border-radius:6px;padding:0 16px;font-size:17px;font-weight:600;color:var(--ink);background:var(--deep);cursor:pointer}
+button:hover{background:#082324}
+button[aria-pressed=true]{background:var(--ink);color:#0b2c2d}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+header{padding-top:24px;display:grid;gap:12px}
+#tabs{display:flex;flex-wrap:wrap;gap:12px 24px;margin-top:6px}
+#tabs>div{border-top:3px solid var(--c);padding-top:6px}
+#tabs>div>div{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+#tabs span{font-weight:600;color:var(--c);line-height:1.3}
+#tabs button{padding:0 14px}
+#tabs button.kept::after{content:"on";margin-left:7px;padding:0 6px;border-radius:8px;background:#c3a6ff;color:#0b2c2d;font-size:.8em}
+#stage{position:relative;height:clamp(320px,58vw,620px);margin-top:8px}
+#stage canvas{display:block;width:100%;height:100%;touch-action:pan-y;cursor:grab}
+#wait{position:absolute;inset:0;display:grid;place-items:center;color:var(--soft);padding:20px;text-align:center}
+.bar{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;padding-block:12px}
+.bar .views{margin-left:auto}
+.bar label{display:flex;gap:10px;align-items:center;font-weight:500}
+#play{background:var(--hot);color:#2b0c05;min-width:92px}
+input[type=range]{accent-color:var(--hot);height:44px;width:100%;margin:0}
+#tempo{width:120px}
+.how{max-width:1240px;padding-bottom:28px}
+.now{background:var(--deep);padding-block:36px 40px}
+.top{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:20px 48px;margin-bottom:32px}
+.top p{color:var(--ink)}
+.top p+p{margin-top:10px;color:var(--soft)}
+.top b{color:var(--ink);font-weight:600}
+#key{list-style:none;margin:0;padding:0;display:grid;gap:8px;align-content:start}
+#key li{display:grid;grid-template-columns:22px 1fr;gap:12px;align-items:start}
+#key i{width:22px;height:22px;border-radius:4px;margin-top:1px}
+#strips{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:24px 18px}
+#strips>div{border-top:2px solid var(--line);padding-top:10px;display:grid;grid-template-rows:auto auto auto 1fr auto;align-content:start}
+#strips label{font:600 18px/1.2 "Barlow Semi Condensed",Barlow,sans-serif}
+#strips output{color:var(--hot);font:700 22px/1.3 "Barlow Semi Condensed",Barlow,sans-serif;white-space:nowrap;overflow:hidden}
+#strips p{font-size:14px;line-height:1.4}
+#strips button{margin-top:10px;font-size:15px;line-height:1.15;padding:6px 8px;background:var(--bg);width:100%}
+#strips button:hover{background:#1a4d4c}
+.now h3{margin:32px 0 12px}
+#asg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px 18px}
+#asg div{display:grid;gap:8px;align-content:start}
+#asg button{background:var(--bg)}#asg button:hover{background:#1a4d4c}
+#asg button.lit{background:#ffd27a;color:#0b2c2d}
+#asg p{font-size:14px;line-height:1.4}
+#asg label{display:grid;gap:4px;font-weight:500;font-size:14px;color:var(--soft)}
+select{min-height:44px;font:16px Barlow,system-ui,sans-serif;color:var(--ink);background:var(--bg);border:1px solid #5d8582;border-radius:6px;padding:0 10px;width:100%}
+.cmp{padding-block:40px 12px}
+.cmp table{width:100%;border-collapse:collapse;margin-top:20px;font-size:15px;line-height:1.4}
+.cmp th,.cmp td{text-align:left;vertical-align:top;padding:12px 16px 12px 0;border-top:1px solid var(--line)}
+.cmp thead th{font-weight:600;color:var(--soft);border-top:0;padding-top:0}
+.cmp tbody th{font:600 18px/1.25 "Barlow Semi Condensed",Barlow,sans-serif;white-space:nowrap}
+.cmp td b{font-weight:600}
+@media(max-width:980px){#strips{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:760px){
+.cmp thead{display:none}.cmp tr{display:grid;border-top:1px solid var(--line);padding-block:14px}
+.cmp th,.cmp td{border:0;padding:3px 0}.cmp td{display:grid;grid-template-columns:112px minmax(0,1fr);gap:0 10px}.cmp td::before{content:attr(data-l);color:var(--soft)}}
+@media(max-width:640px){.top,#stage{height:340px}}
+.alert{background:#5a1f16;color:#ffe3da;border-radius:6px;padding:12px 16px;margin-top:8px}.alert:empty{display:none}
+.alert p{color:inherit;max-width:none}.alert p+p{margin-top:6px}
+#where{color:var(--hot);font:600 18px/1.2 "Barlow Semi Condensed",Barlow,sans-serif;margin-bottom:10px}
+.saves{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin-top:14px}.saves label{display:grid;gap:4px;font-weight:500;font-size:14px;color:var(--soft)}
+.saves button{background:var(--bg)}.saves button:hover{background:#1a4d4c}
+.saves input{min-height:44px;font:16px Barlow,system-ui,sans-serif;color:var(--ink);background:var(--bg);border:1px solid #5d8582;border-radius:6px;padding:0 10px}
+.saves select{width:auto;min-width:180px}
+</style>
+</head>
+<body>
+<header class="in">
+<h1>Visor patches</h1>
+<div id="tabs" role="group" aria-label="Patches"></div>
+<div id="alert" class="alert" role="status"></div>
+</header>
+<div id="stage"><div id="wait">Loading the 3D view</div></div>
+<div class="in bar">
+<button id="play">Pause</button>
+<button id="sound" aria-pressed="false">Sound is off</button>
+<button id="keep" aria-pressed="false">Keep on</button>
+<button id="again">New pattern</button>
+<label for="tempo">Tempo <input id="tempo" type="range" min="60" max="160" value="104"><output id="bpm" for="tempo">104</output></label>
+<div class="row views" id="views" role="group" aria-label="Camera"></div>
+</div>
+<div class="in bar">
+<div class="row" id="fr" role="group" aria-label="Screen frame"><button data-f="wide" aria-pressed="true">One wide screen</button><button data-f="eight" aria-pressed="false">Eight windows</button></div>
+<button id="hw" aria-pressed="false">Pads like the real hardware</button>
+<button id="midi" aria-pressed="false">Connect MIDI</button>
+<button id="input" aria-pressed="false">Use audio input</button>
+</div>
+<p class="in how">Press pads and front buttons, slide across pads, drag a knob to turn it or tap it to push it, and touch the screen. Drag the case to look around. With a keyboard, focus the 3D view, move with the arrow keys and press Space.</p>
+<section class="now"><div class="in">
+<div class="top">
+<div><div id="where"></div><h2 id="name"></h2><p id="what"></p><p id="snd"></p><p id="fun"></p></div>
+<ul id="key"></ul>
+</div>
+<div id="strips"></div>
+<h3>What the four front buttons do in this patch</h3>
+<div id="asg"></div>
+<h3>Saved sessions</h3>
+<p>Your knobs and patterns are kept automatically. Save a session to come back to it later.</p>
+<div class="saves"><label for="sname">Name <input id="sname" maxlength="40"></label><button id="ssave">Save</button><label for="slist">Saved <select id="slist"></select></label><button id="sload">Load</button></div>
+</div></section>
+<section class="in cmp">
+<h2>All patches side by side</h2>
+<p>None of these has run on a Raspberry Pi yet. The last column is an estimate, not a measurement.</p>
+<table><thead><tr><th>Patch</th><th>Where it sits</th><th>Best for</th><th>How hard to learn</th><th>Building it on a Pi 5</th></tr></thead><tbody id="cmp"></tbody></table>
+</section>
+<script type="module" src="/web/app.js"></script>
+</body>
+</html>

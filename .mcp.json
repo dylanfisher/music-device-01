@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "visor": {
+      "command": "node",
+      "args": ["Patches/server/mcp.js"]
+    }
+  }
+}

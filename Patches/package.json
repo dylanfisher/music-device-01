@@ -1,0 +1,29 @@
+{
+  "name": "visor-patches",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Write, preview and test patches for the Visor synth",
+  "scripts": {
+    "start": "node server/device.js --open",
+    "check": "node server/check.js",
+    "format": "prettier --write patches --print-width 150 --single-quote --arrow-parens avoid",
+    "test": "node --test 'test/*.test.js'"
+  },
+  "dependencies": {
+    "@fontsource/barlow": "^6.0.1",
+    "@fontsource/barlow-semi-condensed": "^6.0.1",
+    "@modelcontextprotocol/sdk": "^1.32.3",
+    "@napi-rs/canvas": "^1.2.1",
+    "node-web-audio-api": "^2.3.0",
+    "three": "^0.160.0",
+    "ws": "^8.23.4",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "acorn": "^8.19.2",
+    "acorn-walk": "^8.3.5",
+    "playwright-core": "^1.66.1",
+    "prettier": "^3.10.3"
+  }
+}
