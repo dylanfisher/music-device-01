@@ -1,0 +1,36 @@
+title = "Case and fit"
+
+[[item]]
+id = "overlap"
+ask = "Do all the parts fit without touching what they should not?"
+how = "Place maker models in the case and test every pair."
+aim = 3
+before = "print"
+
+[[item]]
+id = "plugs"
+ask = "Is there room for plugs and for cables to bend?"
+how = "Add blocks for plug bodies and bends, then test them too."
+aim = 2
+before = "print"
+
+[[item]]
+id = "order"
+ask = "Can it be put together in the order the guide says?"
+how = "Move the parts in, step by step, and test for collisions on the way."
+aim = 2
+before = "print"
+
+[[item]]
+id = "support"
+ask = "Are parts that get pressed held up close to where they are pressed?"
+how = "Find the pressed point farthest from a support, and work out how much it bends."
+aim = 2
+before = "print"
+
+[[item]]
+id = "real-fit"
+ask = "Do the real parts fit the printed pieces?"
+how = "Print a small test piece first. Try every part in its place."
+aim = 4
+before = "close"

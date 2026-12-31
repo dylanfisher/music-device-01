@@ -1,0 +1,487 @@
+{
+ "fit-cables": {
+  "date": "2026-12-31",
+  "details": [],
+  "files": {
+   "cables": "03fccbaf0276ea79",
+   "design": "2b9ca60df9e12514",
+   "source_case": "b3b37156255f3946"
+  },
+  "level": 2,
+  "mark": "87104da605ccde5c",
+  "notes": [
+   "59 cables"
+  ],
+  "seconds": 72.7,
+  "status": "ok"
+ },
+ "fit-lower-back": {
+  "date": "2026-12-31",
+  "details": [],
+  "files": {
+   "drop": "ed911a6d3b317a1d",
+   "source_case": "b3b37156255f3946"
+  },
+  "level": 2,
+  "mark": "48c967c1847720a2",
+  "notes": [
+   "Nine heights, from 0 to 60 mm. Cables are not part of this test"
+  ],
+  "seconds": 106.9,
+  "status": "ok"
+ },
+ "fit-maker-models": {
+  "date": "2026-12-31",
+  "details": [],
+  "files": {
+   "case": "0ecc1e5fe7a0bdfa",
+   "realfit": "733d539af5ad32da"
+  },
+  "level": 3,
+  "mark": "1c5db7be656c97c7",
+  "notes": [
+   "1586 pairs of shapes, 9 overlaps that belong there"
+  ],
+  "seconds": 102.9,
+  "status": "ok"
+ },
+ "fit-pads-held": {
+  "date": "2026-12-31",
+  "details": [],
+  "files": {
+   "case": "0ecc1e5fe7a0bdfa"
+  },
+  "level": 3,
+  "mark": "2edd2f52c0af0f6f",
+  "notes": [
+   "51 posts. The pad farthest from one is 14.2 mm away. A hard press (8 N) there bends the board about 0.02 mm"
+  ],
+  "seconds": 15.8,
+  "status": "ok"
+ },
+ "fit-plugs": {
+  "date": "2026-12-31",
+  "details": [
+   "the wires on the Pi pins pass a post on the back of the screen (16 mm3 of the space set aside for them). They have to be bent beside it, as the watch list says"
+  ],
+  "files": {
+   "plugs": "e81d7f3e10e993ef",
+   "source_case": "b3b37156255f3946"
+  },
+  "level": 2,
+  "mark": "15f02421439561c4",
+  "notes": [
+   "3912 pairs"
+  ],
+  "seconds": 22.5,
+  "status": "concern"
+ },
+ "fit-shapes": {
+  "date": "2026-12-31",
+  "details": [],
+  "files": {
+   "case": "0ecc1e5fe7a0bdfa"
+  },
+  "level": 2,
+  "mark": "91c37861c6f2d9aa",
+  "notes": [
+   "2080 pairs of shapes, 8 overlaps that belong there"
+  ],
+  "seconds": 19.9,
+  "status": "ok"
+ },
+ "heat-vents": {
+  "date": "2026-12-31",
+  "details": [],
+  "files": {
+   "case": "0ecc1e5fe7a0bdfa",
+   "design": "2b9ca60df9e12514"
+  },
+  "level": 2,
+  "mark": "9aca4c264d559363",
+  "notes": [
+   "Vents: 972 mm2 low, 1188 mm2 high. Air inside about 18 C warmer than the room at 12 W, 28 C at 20 W. Rough: leaves out the fan"
+  ],
+  "seconds": 8.5,
+  "status": "ok"
+ },
+ "lines-hub": {
+  "date": "2026-12-31",
+  "details": [],
+  "files": {
+   "design": "2b9ca60df9e12514"
+  },
+  "level": 2,
+  "mark": "8181c0c8e9573312",
+  "notes": [
+   "The busiest is hub port 5 at 2.9 of 3 mA"
+  ],
+  "seconds": 0.0,
+  "status": "ok"
+ },
+ "lines-pads": {
+  "date": "2026-12-31",
+  "details": [
+   "pads: the pull-up resistors make 625 ohm together. A chip must pull 4.6 mA to make a clean low, and the standard only promises 3 mA. Up to 5 boards are inside the standard. Adafruit says 32 boards can be joined, so it will probably work, but test with all eight joined before closing the case"
+  ],
+  "files": {
+   "design": "2b9ca60df9e12514"
+  },
+  "level": 2,
+  "mark": "8181c0c8e9573312",
+  "notes": [
+   "625 ohm, 4.6 mA, 126 ns rise (limit 1000)"
+  ],
+  "seconds": 0.0,
+  "status": "concern"
+ },
+ "papers-copies": {
+  "date": "2026-12-31",
+  "details": [],
+  "files": {
+   "case": "0ecc1e5fe7a0bdfa",
+   "guide": "e6599fe2db346f71",
+   "installer": "5091cc8bdfb9ddd7",
+   "program": "58748e0ed8898b94",
+   "setup": "fb66b3b7ca14b264",
+   "source_case": "b3b37156255f3946",
+   "source_program": "0798ea209e0cc13d"
+  },
+  "level": 3,
+  "mark": "b3b714b575cbd4c8",
+  "notes": [],
+  "seconds": 0.0,
+  "status": "ok"
+ },
+ "papers-counts": {
+  "date": "2026-12-31",
+  "details": [],
+  "files": {
+   "case": "0ecc1e5fe7a0bdfa",
+   "design": "2b9ca60df9e12514",
+   "guide": "e6599fe2db346f71",
+   "list": "aa5ae0b41fbecd68",
+   "readme": "9c4b33811a327a8d"
+  },
+  "level": 3,
+  "mark": "80ec1722f778ab7e",
+  "notes": [
+   "88 joints, $732.84, 37 lines on the list"
+  ],
+  "seconds": 0.1,
+  "status": "ok"
+ },
+ "papers-pages": {
+  "date": "2026-12-31",
+  "details": [],
+  "files": {
+   "guide": "e6599fe2db346f71",
+   "guide_images": "e819241da4137966",
+   "guide_pdf": "cbcbfe79f8b8142d",
+   "watch_list": "5beea6e17bff7d9d",
+   "wiring_page": "9ae638e54c3f2160"
+  },
+  "level": 2,
+  "mark": "c43a9e7cf773c8cc",
+  "notes": [
+   "7048 word pairs found in the PDF"
+  ],
+  "seconds": 0.3,
+  "status": "ok"
+ },
+ "papers-parts": {
+  "date": "2026-12-31",
+  "details": [],
+  "files": {
+   "design": "2b9ca60df9e12514",
+   "guide": "e6599fe2db346f71",
+   "list": "aa5ae0b41fbecd68",
+   "program": "58748e0ed8898b94"
+  },
+  "level": 3,
+  "mark": "1400a04407ce006b",
+  "notes": [
+   "29 parts, 8 kinds to buy"
+  ],
+  "seconds": 0.1,
+  "status": "ok"
+ },
+ "papers-pins": {
+  "date": "2026-12-31",
+  "details": [],
+  "files": {
+   "cables": "03fccbaf0276ea79",
+   "design": "2b9ca60df9e12514",
+   "guide": "e6599fe2db346f71",
+   "program": "58748e0ed8898b94",
+   "setup": "fb66b3b7ca14b264",
+   "source_case": "b3b37156255f3946"
+  },
+  "level": 3,
+  "mark": "b74c66dd8a9bdbe6",
+  "notes": [
+   "40 pins in the chart, 26 wires in the cable model"
+  ],
+  "seconds": 0.1,
+  "status": "ok"
+ },
+ "papers-sound": {
+  "date": "2026-12-31",
+  "details": [],
+  "files": {
+   "cables": "03fccbaf0276ea79",
+   "design": "2b9ca60df9e12514",
+   "guide": "e6599fe2db346f71",
+   "source_case": "b3b37156255f3946"
+  },
+  "level": 3,
+  "mark": "1a56929b61529f82",
+  "notes": [],
+  "seconds": 0.1,
+  "status": "ok"
+ },
+ "power-3v3": {
+  "date": "2026-12-31",
+  "details": [
+   "with all nine knob lights at full white it would be 665 mA. Raspberry Pi gives no limit for this pin on the Pi 5, so later software should keep those lights off or dim"
+  ],
+  "files": {
+   "design": "2b9ca60df9e12514",
+   "program": "58748e0ed8898b94"
+  },
+  "level": 2,
+  "mark": "990321fb29380759",
+  "notes": [
+   "About 134 mA likely, 305 mA high, with the knob lights off"
+  ],
+  "seconds": 0.0,
+  "status": "concern"
+ },
+ "power-pads-voltage": {
+  "date": "2026-12-31",
+  "details": [
+   "if the USB port sinks to its lowest allowed 4.75 V, board 8 gets 4.28 V and its light chip is only promised to work from 4.5 V. Real ports usually stay near 5 V: measure it at board 8"
+  ],
+  "files": {
+   "design": "2b9ca60df9e12514"
+  },
+  "level": 2,
+  "mark": "8181c0c8e9573312",
+  "notes": [
+   "At 12%: board 8 at 4.53 V from a 5.0 V port, 4.47 V if any one join fails, 4.28 V from a 4.75 V port. At 10%: 4.60 V"
+  ],
+  "seconds": 0.0,
+  "status": "concern"
+ },
+ "power-supply": {
+  "date": "2026-12-31",
+  "details": [
+   "if every estimate is at its high end and the USB sockets are fully used, the total is 5.5 A of 5.0 A. The screen is the biggest unknown: measure it"
+  ],
+  "files": {
+   "design": "2b9ca60df9e12514"
+  },
+  "level": 2,
+  "mark": "8181c0c8e9573312",
+  "notes": [
+   "Likely 2.6 A with the pads dark, high 5.1 A with them all lit, before anything is plugged into the back"
+  ],
+  "seconds": 0.1,
+  "status": "concern"
+ },
+ "power-usb": {
+  "date": "2026-12-31",
+  "details": [],
+  "files": {
+   "design": "2b9ca60df9e12514"
+  },
+  "level": 2,
+  "mark": "8181c0c8e9573312",
+  "notes": [
+   "At 10%: pads 976 mA, fan up to 200 mA, 424 mA left for USB devices",
+   "At 12%: pads 1130 mA, fan up to 200 mA, 270 mA left for USB devices",
+   "At full white the pads would want 7.9 A, so the program must hold them down"
+  ],
+  "seconds": 0.0,
+  "status": "ok"
+ },
+ "print-current": {
+  "date": "2026-12-31",
+  "details": [],
+  "files": {
+   "case": "0ecc1e5fe7a0bdfa",
+   "step": "b627530d3f78182e",
+   "stl": "a72eb2130800c37c"
+  },
+  "level": 3,
+  "mark": "2e7c3261b69b0f5f",
+  "notes": [],
+  "seconds": 102.0,
+  "status": "ok"
+ },
+ "print-mesh": {
+  "date": "2026-12-31",
+  "details": [],
+  "files": {
+   "stl": "a72eb2130800c37c"
+  },
+  "level": 3,
+  "mark": "05e2a3c228c57ff4",
+  "notes": [],
+  "seconds": 0.2,
+  "status": "ok"
+ },
+ "print-slices": {
+  "date": "2026-12-31",
+  "details": [],
+  "files": {
+   "guide": "e6599fe2db346f71",
+   "stl": "a72eb2130800c37c",
+   "watch_list": "5beea6e17bff7d9d"
+  },
+  "level": 3,
+  "mark": "163c252be1fed954",
+  "notes": [
+   "bar: 273 min, 144 g",
+   "base: 358 min, 189 g",
+   "button_bar: 41 min, 14 g",
+   "button_cap: 17 min, 1 g",
+   "deck: 213 min, 105 g",
+   "fit_test: 27 min, 7 g",
+   "frame: 51 min, 26 g",
+   "long_test: 27 min, 8 g",
+   "497 g in all"
+  ],
+  "seconds": 13.7,
+  "status": "ok"
+ },
+ "program-buttons": {
+  "date": "2026-12-31",
+  "details": [],
+  "files": {
+   "design": "2b9ca60df9e12514",
+   "program": "58748e0ed8898b94"
+  },
+  "level": 3,
+  "mark": "9e71e1b44d47a35a",
+  "notes": [],
+  "seconds": 0.0,
+  "status": "ok"
+ },
+ "program-faults": {
+  "date": "2026-12-31",
+  "details": [],
+  "files": {
+   "design": "2b9ca60df9e12514",
+   "program": "58748e0ed8898b94"
+  },
+  "level": 3,
+  "mark": "9e71e1b44d47a35a",
+  "notes": [],
+  "seconds": 0.1,
+  "status": "ok"
+ },
+ "program-knobs": {
+  "date": "2026-12-31",
+  "details": [],
+  "files": {
+   "design": "2b9ca60df9e12514",
+   "program": "58748e0ed8898b94"
+  },
+  "level": 3,
+  "mark": "9e71e1b44d47a35a",
+  "notes": [],
+  "seconds": 0.0,
+  "status": "ok"
+ },
+ "program-lights": {
+  "date": "2026-12-31",
+  "details": [],
+  "files": {
+   "design": "2b9ca60df9e12514",
+   "program": "58748e0ed8898b94"
+  },
+  "level": 3,
+  "mark": "9e71e1b44d47a35a",
+  "notes": [
+   "With all 128 pressed: brightest color byte 16 of 255, lights 281 mA. In the white test: 753 mA"
+  ],
+  "seconds": 0.1,
+  "status": "ok"
+ },
+ "program-pads": {
+  "date": "2026-12-31",
+  "details": [],
+  "files": {
+   "case": "0ecc1e5fe7a0bdfa",
+   "design": "2b9ca60df9e12514",
+   "program": "58748e0ed8898b94"
+  },
+  "level": 3,
+  "mark": "f35b107be12a60a5",
+  "notes": [
+   "Boards lie turned in the case. 128 presses, all in the right place"
+  ],
+  "seconds": 0.1,
+  "status": "ok"
+ },
+ "program-scan": {
+  "date": "2026-12-31",
+  "details": [],
+  "files": {
+   "design": "2b9ca60df9e12514",
+   "program": "58748e0ed8898b94"
+  },
+  "level": 3,
+  "mark": "9e71e1b44d47a35a",
+  "notes": [],
+  "seconds": 0.1,
+  "status": "ok"
+ },
+ "program-screens": {
+  "date": "2026-12-31",
+  "details": [],
+  "files": {
+   "design": "2b9ca60df9e12514",
+   "program": "58748e0ed8898b94"
+  },
+  "level": 3,
+  "mark": "9e71e1b44d47a35a",
+  "notes": [
+   "Dots lit on screens 1 to 4: [81, 72, 132, 100]"
+  ],
+  "seconds": 0.0,
+  "status": "ok"
+ },
+ "program-speed": {
+  "date": "2026-12-31",
+  "details": [
+   "a press waits 65 ms on average and up to 78 ms. That is fine for a test and too slow for playing. Most of it is pauses in the library, so the synth program needs its own faster reading"
+  ],
+  "files": {
+   "design": "2b9ca60df9e12514",
+   "program": "58748e0ed8898b94"
+  },
+  "level": 2,
+  "mark": "9e71e1b44d47a35a",
+  "notes": [
+   "Without the pauses, one look at all 128 pads takes about 8 ms and repainting all lights about 48 ms. So leaving INT unsoldered does not stop the pads from being quick"
+  ],
+  "seconds": 0.0,
+  "status": "concern"
+ },
+ "wiring-pins": {
+  "date": "2026-12-31",
+  "details": [],
+  "files": {
+   "design": "2b9ca60df9e12514"
+  },
+  "level": 2,
+  "mark": "8181c0c8e9573312",
+  "notes": [
+   "28 wires, 29 parts, 3 data lines"
+  ],
+  "seconds": 0.0,
+  "status": "ok"
+ }
+}

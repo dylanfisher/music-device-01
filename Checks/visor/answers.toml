@@ -1,0 +1,63 @@
+# The Visor's answers. ../README.md explains the words. CHECKLIST.md is made from this file.
+
+[plan]
+purpose = { level = 1, note = "README.md and HANDOFF.md say what it does and what it leaves out." }
+unknowns = { level = 1, note = "Eight data-line boards joined together, the screen's current, and print shrinkage are the big three. Each has a cheap test.", link = "notes/first-tests.md" }
+outside-eye = { level = 1, note = "Two rounds of AI review with fresh eyes. Nobody who works with electronics has looked at it yet, and that should happen before power goes on.", link = "notes/reviews.md" }
+
+[parts]
+sizes = { checks = ["fit-maker-models"], level = 2, note = "Maker models for the screen, Pi, pad boards, knobs, small screens, buttons, hub, analog board and headphone jack. None for the power button, the plugs, or heights on the Codec Zero." }
+ratings = { level = 1, note = "Known for most chips. No published figure for the screen's current, the Pi 5's 3.3 V pin, or the pad chip's pull strength.", link = "notes/electrical.md" }
+stock = { level = 1, note = "Shop pages were read on 28 December 2026. The pad boards are the scarce part, so they come first." }
+list = { checks = ["papers-parts", "papers-counts"] }
+
+[power]
+budget = { checks = ["power-usb", "power-supply", "power-3v3"], link = "notes/electrical.md" }
+drop = { checks = ["power-pads-voltage"], link = "notes/electrical.md" }
+fault = { level = 1, note = "The Pi limits its USB ports to 1.6 A together, and the supply stops at 5 A. The screen's wires on pin 4 have no smaller limit of their own." }
+
+[data-lines]
+addresses = { checks = ["wiring-pins"] }
+levels = { level = 2, note = "Adafruit's board file and photo show the pad boards' pull-ups joined to 3 V. Solder job 2 measures every board before its data wires touch the Pi.", watch = ["design", "guide", "maker:3954.brd"] }
+strength = { checks = ["lines-pads", "lines-hub"], link = "notes/electrical.md#data-lines" }
+speed = { checks = ["program-speed"], link = "notes/software.md" }
+
+[wiring]
+pins = { checks = ["wiring-pins"] }
+same-everywhere = { checks = ["papers-pins", "papers-parts"] }
+length = { checks = ["fit-cables"] }
+plug-in = { level = 1, note = "STEMMA plugs fit one way. The single sockets on the Pi's pins fit anywhere, so those are the ones to check twice: the guide gives a pin number for each." }
+
+[case-fit]
+overlap = { checks = ["fit-maker-models"], link = "notes/fit-and-print.md", note = "The Codec Zero, silicone, large jacks, USB and network sockets are simple shapes." }
+plugs = { checks = ["fit-plugs", "fit-shapes"], link = "notes/fit-and-print.md" }
+order = { checks = ["fit-lower-back"] }
+support = { checks = ["fit-pads-held"], level = 2, note = "Places are from the maker's files. The bending is a sum with a guessed press of 8 N." }
+
+[printing]
+mesh = { checks = ["print-mesh"] }
+current = { checks = ["print-current"] }
+slices = { checks = ["print-slices"], link = "notes/fit-and-print.md" }
+
+[soldering]
+count = { checks = ["papers-counts"], level = 2, note = "88 joints. design.toml gives the reason for each kind." }
+direction = { level = 2, note = "Board directions were traced through Adafruit's board file, and the pictures were looked at.", watch = ["guide", "guide_images", "case", "maker:3954.brd"] }
+undo = { level = 1, note = "Each job in the guide ends with a test, and every pad board is tested alone before joining." }
+
+[software]
+runs = { checks = ["program-pads", "program-knobs", "program-screens", "program-buttons", "program-scan"], level = 3, note = "The hardware test program only. The synth program for the Pi does not exist yet.", link = "notes/software.md" }
+right-place = { checks = ["program-pads", "program-knobs", "program-buttons"], level = 3 }
+safe-limits = { checks = ["program-lights"] }
+faults = { checks = ["program-faults", "program-scan"], link = "notes/software.md" }
+
+[heat]
+estimate = { checks = ["heat-vents"] }
+
+[papers]
+agree = { checks = ["papers-copies", "papers-pins", "papers-parts", "papers-counts", "papers-sound"] }
+look = { checks = ["papers-pages"] }
+old-files = { level = 1, note = "Old print files are in folders named Originals, and the README says not to print them." }
+
+[assembly]
+reach = { level = 1, note = "Step 5 says it is the last time the plugs under the pads can be reached, and lists them." }
+hardware = { checks = ["papers-counts"], level = 2, note = "Counts match in the steps and the list. Lengths were worked out by hand on 30 December 2026." }

@@ -1,0 +1,36 @@
+title = "Parts"
+
+[[item]]
+id = "sizes"
+ask = "Does every part have a size from its maker?"
+how = "Use the maker drawing or 3D model. List the parts that have none."
+aim = 3
+before = "order"
+
+[[item]]
+id = "ratings"
+ask = "Are voltage and current limits known for every part?"
+how = "Read the datasheet. Write down unknown limits as unknown."
+aim = 2
+before = "order"
+
+[[item]]
+id = "stock"
+ask = "Can every part be bought, and is there a plan for the scarce ones?"
+how = "Check stock on the day you order. Order scarce parts first."
+aim = 1
+before = "order"
+
+[[item]]
+id = "list"
+ask = "Does the shopping list match the design, counts included?"
+how = "Compare the list with the design file."
+aim = 2
+before = "order"
+
+[[item]]
+id = "arrived"
+ask = "Is each part that arrived the one the design expects?"
+how = "Measure it, compare the part number, and look at it before the return window ends."
+aim = 4
+before = "solder"

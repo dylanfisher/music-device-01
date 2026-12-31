@@ -1,0 +1,22 @@
+title = "Finished device"
+
+[[item]]
+id = "all-tests"
+ask = "Does every test pass again after the case is closed?"
+how = "Run the whole test program once more."
+aim = 4
+before = "use"
+
+[[item]]
+id = "long-run"
+ask = "Has it run for a full day without a fault?"
+how = "Leave it on, with someone nearby, and read the logs."
+aim = 5
+before = "use"
+
+[[item]]
+id = "knocks"
+ask = "Does it survive being carried, plugged and pressed hard?"
+how = "Carry it, plug every socket ten times, then test again."
+aim = 5
+before = "use"

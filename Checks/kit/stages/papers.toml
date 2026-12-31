@@ -1,0 +1,22 @@
+title = "Guide and files"
+
+[[item]]
+id = "agree"
+ask = "Do the guide, lists and files agree with each other?"
+how = "Compare counts, sizes and copies with a script."
+aim = 3
+before = "order"
+
+[[item]]
+id = "look"
+ask = "Do the pages open without missing pictures?"
+how = "Open each page and the PDF, and look."
+aim = 2
+before = "order"
+
+[[item]]
+id = "old-files"
+ask = "Are old versions clearly kept apart from the ones to use?"
+how = "Look for old print files next to new ones."
+aim = 1
+before = "print"

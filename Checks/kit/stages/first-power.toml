@@ -1,0 +1,22 @@
+title = "First power-on"
+
+[[item]]
+id = "shorts"
+ask = "Is there no short between power and ground?"
+how = "Meter on beep, power off, before the first plug."
+aim = 4
+before = "power"
+
+[[item]]
+id = "one-by-one"
+ask = "Did each part work alone on the table before being combined?"
+how = "Add one part at a time and run its test."
+aim = 4
+before = "close"
+
+[[item]]
+id = "cool"
+ask = "Does nothing get hot in the first minutes?"
+how = "Stay with it, touch the boards, and pull the plug if one is too hot to hold."
+aim = 4
+before = "close"

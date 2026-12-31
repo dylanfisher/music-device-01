@@ -1,0 +1,17 @@
+# Needed by every project
+numpy
+pytest
+
+# Only for a printed case (shapes.py and prints.py)
+cadquery
+trimesh
+scipy
+rtree
+
+# Only for the Visor: the libraries its test program uses, and the shopping list
+adafruit-circuitpython-neotrellis
+adafruit-circuitpython-seesaw
+adafruit-circuitpython-ssd1306
+adafruit-circuitpython-tca9548a
+pillow
+openpyxl

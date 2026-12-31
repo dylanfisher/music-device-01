@@ -1,0 +1,29 @@
+title = "Wiring"
+
+[[item]]
+id = "pins"
+ask = "Is every wire on a pin that can do its job, with no pin used twice?"
+how = "Put the wires in the design file and run the wiring check."
+aim = 2
+before = "order"
+
+[[item]]
+id = "same-everywhere"
+ask = "Do the guide, the drawings and the program all use the same pins?"
+how = "Compare them all with the design file."
+aim = 3
+before = "solder"
+
+[[item]]
+id = "length"
+ask = "Does every cable reach, also with the case open?"
+how = "Measure along the route, not in a straight line. Leave some slack."
+aim = 2
+before = "order"
+
+[[item]]
+id = "plug-in"
+ask = "Is it clear which way every plug goes, and what a wrong one would do?"
+how = "Look for plugs that fit two ways or in two places. Mark them."
+aim = 2
+before = "power"

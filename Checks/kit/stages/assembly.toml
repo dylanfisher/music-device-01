@@ -1,0 +1,22 @@
+title = "Assembly"
+
+[[item]]
+id = "steps"
+ask = "Has someone followed the guide word for word?"
+how = "Let a person who did not write it read each step out loud and do it."
+aim = 4
+before = "close"
+
+[[item]]
+id = "reach"
+ask = "Can every plug and screw be reached when its step comes?"
+how = "Walk through the steps with the model, and look for hidden plugs."
+aim = 2
+before = "print"
+
+[[item]]
+id = "hardware"
+ask = "Do the screws, inserts and nuts match the holes, counts included?"
+how = "Compare lengths and counts with the design."
+aim = 2
+before = "order"

@@ -1,0 +1,593 @@
+# The Visor's checks. See ../README.md.
+[project]
+name = "Visor"
+root = "../.."
+stages = ["plan", "parts", "power", "data-lines", "wiring", "case-fit", "printing", "soldering", "software", "heat", "papers", "assembly", "first-power", "finished"]
+
+[files]
+design = "Checks/visor/design.toml"
+case = "Print files/visor_case.py"
+stl = "Print files/visor_*.stl"
+base_stl = "Print files/visor_base.stl"
+old_base = "Print files/Originals before post change/visor_base.stl"
+step = "Print files/visor_*.step"
+program = "Software/visor_first_test.py"
+setup = "Software/config additions.txt"
+installer = "Software/install_tools.sh"
+guide = "Build guide/Visor build guide.html"
+guide_images = "Build guide/img/*.png"
+guide_pdf = "Visor build guide.pdf"
+list = "Visor shopping list.xlsx"
+watch_list = "Print watch list.html"
+wiring_page = "3D views/Visor wiring in 3D.html"
+readme = "README.md"
+source_case = "For a new chat/source/visor_case.py"
+source_program = "For a new chat/source/visor_first_test.py"
+cables = "For a new chat/source/cables.py"
+plugs = "For a new chat/source/plugs.py"
+drop = "For a new chat/source/drop.py"
+realfit = "For a new chat/source/realfit.py"
+
+# ---- makers' files. Too big, or not ours, to keep in the project. "check.py fetch" downloads them.
+
+[[maker]]
+file = "3954.brd"
+url = "https://raw.githubusercontent.com/adafruit/Adafruit-NeoTrellis-4x4-PCB/master/Adafruit%20NeoTrellis%204x4.brd"
+sha256 = "a2971e02e6a770f1f352220548f6b675a1cf01fc0f7b9973b7649455fb00ac61"
+
+[[maker]]
+file = "3954.step"
+url = "https://raw.githubusercontent.com/adafruit/Adafruit_CAD_Parts/main/3954%20Adafruit%20NeoTrellis/Adafruit%20NeoTrellis%204x4.step"
+sha256 = "516f01813f402dd79a1491348148d58edb88a33510eeaf6eec3d68e32db316f9"
+
+[[maker]]
+file = "4440.step"
+url = "https://raw.githubusercontent.com/adafruit/Adafruit_CAD_Parts/main/4440%200.91%20OLED%20I2C%20Display/4440%200.91%20OLED%20I2C%20Display.step"
+sha256 = "dc56a237a31e5e2aab9ffeeae507af46dd9414a456bed28bdb988e4f40638211"
+
+[[maker]]
+file = "1119.step"
+url = "https://raw.githubusercontent.com/adafruit/Adafruit_CAD_Parts/main/1119%20Tactile%20Switch%2012mm%20(B3F-40XX)/1119-12mm-TactileSwitch.step"
+sha256 = "42a76f3e355652c32148cf9de1a0b78308f4aef3ca3931279cac92bab1d89558"
+
+[[maker]]
+file = "5626.step"
+url = "https://raw.githubusercontent.com/adafruit/Adafruit_CAD_Parts/main/5626%20PCA9548%20Stemma/5626%20PCA9548%20Stemma.step"
+sha256 = "779515a72bc38dec6b447a22e6d0c9fac81e6742112680273c4ebd894c0db6e2"
+
+[[maker]]
+file = "1085.step"
+url = "https://raw.githubusercontent.com/adafruit/Adafruit_CAD_Parts/main/1085%20ADS1115%20ADC/1085%20ADS1115%20ADC.step"
+sha256 = "36657e86b2899297a298b77d7b46f16ef9b8c659055429494d7a1f367f983e9b"
+
+[[maker]]
+file = "5880.step"
+url = "https://raw.githubusercontent.com/adafruit/Adafruit_CAD_Parts/main/5880%20Rotary%20Encoder%20I2C%20STEMMA%20QT/5880%20Rotary%20Encoder%20I2C%20STEMMA%20QT.step"
+sha256 = "6cc3019dcd6dd55713e32170545c98363a6a1d94c8c210f5b75e6169acf619b5"
+
+[[maker]]
+file = "3692.step"
+url = "https://raw.githubusercontent.com/adafruit/Adafruit_CAD_Parts/main/3692%20TRS%20Jack/3692%20TRS%20Jack.step"
+sha256 = "95bdbe31d377206f718dcf2746989c645daba6161805473035d3e1ae383dcdbd"
+
+[[maker]]
+file = "screen.stp"
+url = "https://files.waveshare.com/wiki/8.8inch%20DSI%20LCD/8_8inch-dsi-lcd_20241025.stp"
+sha256 = "ae4e4324edf651185f1d47a843a1b6a439107ca6ff55284e5e5453f04283e413"
+
+[[maker]]
+file = "pi5/rpi-5b_no_graphics.step"
+url = "https://datasheets.raspberrypi.com/rpi5/RaspberryPi5-step.zip"
+inside = "rpi-5b_no_graphics.step"
+sha256 = "78164070c1cc7ab854382950d2e85926c6e35432f1e5a146b733397a7c6afb44"
+
+# ---- known mistakes, to prove that the checks can fail. "check.py prove" plants each one in a temporary copy.
+
+[[mistake]]
+what = "The hub gets 5 V"
+file = "design"
+find = '''from = "17"
+to = "hub.VIN"'''
+put = '''from = "2"
+to = "hub.VIN"'''
+check = "wiring-pins"
+says = "gets 5.0 V"
+
+[[mistake]]
+what = "Two pad boards have one number"
+file = "design"
+find = "pad2 = 0x2F"
+put = "pad2 = 0x2E"
+check = "wiring-pins"
+says = "both answer to 0x2e"
+
+[[mistake]]
+what = "The pads are not turned in the program"
+file = "program"
+find = "return n // 4 * 4 + 4 - n % 4"
+put = "return n + 1"
+check = "program-pads"
+says = "pads were wrong"
+
+[[mistake]]
+what = "The lights run at full strength"
+file = "program"
+find = "BRIGHT = 0.10 "
+put = "BRIGHT = 1.00 "
+check = "program-lights"
+says = "of 255"
+
+[[mistake]]
+what = "Knob 3 has the wrong number in the program"
+file = "program"
+find = "KNOBS = {5: (0x36, 0x37, 0x38, 0x3A)"
+put = "KNOBS = {5: (0x36, 0x37, 0x39, 0x3A)"
+check = "program-knobs"
+says = "Not found: knob 3 "
+
+[[mistake]]
+what = "The program skips a small screen"
+file = "program"
+find = ''''SHIFT', 'PLAY', 'RECORD', 'PATCH''''
+put = ''''SHIFT', 'PLAY', 'RECORD''''
+check = "program-screens"
+says = "dots lit"
+
+[[mistake]]
+what = "Two front buttons are swapped in the program"
+file = "program"
+find = "FRONT = [26, 16, 25, 17]"
+put = "FRONT = [16, 26, 25, 17]"
+check = "program-buttons"
+says = "button 1"
+
+[[mistake]]
+what = "The scan forgets a hub port"
+file = "program"
+find = '''4: 'volume knob', 5: 'knobs 1 to 4', 6: 'analog + outside port', '''
+put = '''4: 'volume knob', 5: 'knobs 1 to 4', '''
+check = "program-scan"
+says = "says nothing about hub port 6"
+
+[[mistake]]
+what = "The Pi settings use another line"
+file = "setup"
+find = "dtoverlay=i2c2-pi5"
+put = "dtoverlay=i2c4-pi5"
+check = "papers-pins"
+says = "i2c2-pi5"
+
+[[mistake]]
+what = "The program in the guide is older"
+file = "program"
+find = '''    print('Turn and push the knobs.')'''
+put = '''    print('Turn the knobs.')'''
+check = "papers-copies"
+says = "not the one"
+
+[[mistake]]
+what = "One screw fewer in a step of the guide"
+file = "design"
+find = "joints = 40"
+put = "joints = 50"
+check = "papers-counts"
+says = "98 joints"
+
+[[mistake]]
+what = "A cable is too short"
+file = "cables"
+find = '''add('Knob 4, hub port 5','knobs','#0e9aa7',1.5,300'''
+put = '''add('Knob 4, hub port 5','knobs','#0e9aa7',1.5,100'''
+check = "fit-cables"
+says = "SHORT"
+
+[[mistake]]
+what = "The base posts sit under the silicone's pegs"
+file = "case"
+find = "for d in(-10.5,19.5)"
+put = "for d in(-15,15)"
+check = "fit-pads-held"
+says = "pegs would land"
+
+[[mistake]]
+what = "The knob row is 14 mm too far forward"
+file = "case"
+find = "KNOB_Y=213.0"
+put = "KNOB_Y=199.0"
+check = "fit-shapes"
+says = "share"
+
+[[mistake]]
+what = "The Pi's posts are 2 mm taller, so it hits things"
+file = "case"
+find = "r,b=11.0,232.9"
+put = "r,b=14.0,232.9"
+check = "fit-shapes"
+says = "share"
+
+[[mistake]]
+what = "The pad boards sit 1 mm higher than the parts allow"
+file = "case"
+find = "PCB_Z=17.8 "
+put = "PCB_Z=19.0 "
+check = "fit-maker-models"
+says = "share"
+
+[[mistake]]
+what = "The opening is made for the wrong screen size, as in the first design"
+file = "case"
+find = "DISP_W=240.5"
+put = "DISP_W=231.3"
+check = "fit-maker-models"
+says = "share"
+
+[[mistake]]
+what = "The case script changed but the print files did not"
+file = "case"
+find = "for d in(-10.5,19.5)"
+put = "for d in(-11,19)"
+check = "print-current"
+says = "different from what the script makes"
+
+[[mistake]]
+what = "The top vents are nearly gone"
+file = "case"
+find = "for i in range(33)]"
+put = "for i in range(3)]"
+check = "heat-vents"
+says = "warmer"
+
+[[mistake]]
+what = "The pads run brighter than the USB port allows"
+file = "design"
+find = "brightness = 0.12 "
+put = "brightness = 0.30 "
+check = "power-usb"
+says = "the ports give"
+
+[[mistake]]
+what = "The pad cable is three metres long"
+file = "design"
+find = "metres = 0.5  "
+put = "metres = 3.0  "
+check = "power-pads-voltage"
+says = "joined directly"
+
+[[mistake]]
+what = "The long jumper wires are back in the pad power path"
+file = "design"
+find = "jumper_metres = 0  "
+put = "jumper_metres = 0.3  "
+check = "power-pads-voltage"
+says = "extra 300 mm"
+
+[[mistake]]
+what = "The scan no longer names a missing knob"
+file = "program"
+find = "gone = [n for a, n in parts(port).items() if a not in got]"
+put = "gone = []"
+check = "program-scan"
+says = "the scan only said"
+
+[[mistake]]
+what = "The voltage test lights only half the pads"
+file = "program"
+find = """    for y in range(8):
+        for x in range(16):
+            t.color(x, y, (255, 255, 255))"""
+put = """    for y in range(4):
+        for x in range(16):
+            t.color(x, y, (255, 255, 255))"""
+check = "program-lights"
+says = "some pads dark"
+
+[[mistake]]
+what = "All eight knobs hang on one port"
+file = "design"
+find = "5 = { knob1 = 0x36, knob2 = 0x37, knob3 = 0x38, knob4 = 0x3A }"
+put = "5 = { knob1 = 0x36, knob2 = 0x37, knob3 = 0x38, knob4 = 0x3A, knob5 = 0x39, knob6 = 0x3B, knob7 = 0x3C, knob8 = 0x3D }"
+check = "lines-hub"
+says = "hub port 5: the pull-up"
+
+[[mistake]]
+what = "The old base file is put back"
+file = "base_stl"
+swap = "Print files/Originals before post change/visor_base.stl"
+check = "print-current"
+says = "different from what the script makes"
+
+[[mistake]]
+what = "The print file of the base has a hole in it"
+file = "base_stl"
+tear = true
+check = "print-mesh"
+says = "holes in its surface"
+
+[[mistake]]
+what = "The knob plugs run into the screen"
+file = "source_case"
+find = "KNOB_Y=213.0"
+put = "KNOB_Y=209.0"
+check = "fit-plugs"
+says = "knob"
+
+[[mistake]]
+what = "The Pi sits 3 mm too far back"
+file = "source_case"
+find = "return add(a,p).translate((47.5,0,0))"
+put = "return add(a,p).translate((47.5,3,0))"
+check = "fit-lower-back"
+says = "hits at"
+
+[[mistake]]
+what = "The pull-up resistors are far too strong"
+file = "design"
+find = '''pullups = [10000, 10000]            # one on each side of a voltage shifter. When'''
+put = '''pullups = [2200, 2200]            # one on each side of a voltage shifter. When'''
+check = "lines-pads"
+says = "at any setting"
+
+[[mistake]]
+what = "A picture is missing from the guide"
+file = "guide"
+find = '''src="img/p_base.png"'''
+put = '''src="img/p_bass.png"'''
+check = "papers-pages"
+says = "p_bass.png is missing"
+
+[[mistake]]
+what = "The test program lights the knob boards"
+file = "program"
+find = "import sys, time"
+put = "import sys, time  # neopixel"
+check = "power-3v3"
+says = "uses the lights"
+
+[[mistake]]
+what = "The screen needs far more power than thought"
+file = "design"
+find = "ma = [600, 1200]"
+put = "ma = [3000, 4000]"
+check = "power-supply"
+says = "likely use is"
+
+[[mistake]]
+what = "The watch list has the wrong printing time"
+file = "watch_list"
+find = "5 h 50 min"
+put = "2 h 50 min"
+check = "print-slices"
+says = "the watch list says 170 min"
+
+[[mistake]]
+what = "The program ignores a missing volume knob"
+file = "program"
+find = "need([4, 5, 7])"
+put = "need([5, 7])"
+check = "program-faults"
+says = "without volume"
+
+[[mistake]]
+what = "The program looks at the pads only four times a second"
+file = "program"
+find = '''        t.sync()
+        time.sleep(0.02)'''
+put = '''        t.sync()
+        time.sleep(0.25)'''
+check = "program-speed"
+says = "slowest press"
+
+[[mistake]]
+what = "Tip and sleeve of the left output are swapped in the cable model"
+file = "cables"
+find = '''au('Left out, tip',P2[0]'''
+put = '''au('Left out, tip',P2[1]'''
+check = "papers-sound"
+says = "aux_out"
+
+[[mistake]]
+what = "A press lights the wrong pad"
+file = "program"
+find = "t.color(x, y, (0, 160, 120)"
+put = "t.color(x // 4 * 4, y // 4 * 4, (0, 160, 120)"
+check = "program-pads"
+says = "lit the wrong pad"
+
+[[mistake]]
+what = "The front buttons have no pull-up"
+file = "program"
+find = "pull_up=True"
+put = "pull_up=False"
+check = "program-buttons"
+says = "no pull-up"
+
+[[mistake]]
+what = "The brightness is set just over the limit"
+file = "program"
+find = "b.pixels.brightness = BRIGHT"
+put = "b.pixels.brightness = 0.19"
+check = "program-lights"
+says = "set the brightness"
+
+[[mistake]]
+what = "The pad test hides errors"
+file = "program"
+find = '''        t.sync()
+'''
+put = '''        try:
+            t.sync()
+        except OSError:
+            pass
+'''
+check = "program-faults"
+says = "went on as if nothing happened"
+
+[[mistake]]
+what = "SDA and SCL are crossed at the hub"
+file = "design"
+find = '''from = "31"
+to = "hub.SDA"'''
+put = '''from = "31"
+to = "hub.SCL"'''
+check = "wiring-pins"
+says = "goes to the SCL pin"
+
+[[mistake]]
+what = "The guide has other print settings"
+file = "guide"
+find = "4 loops"
+put = "2 loops"
+check = "print-slices"
+says = "so this check slices with other settings"
+
+[[mistake]]
+what = "The script no longer makes the button bar"
+file = "case"
+find = "base=base(),frame=frame(),button_bar=button_bar(),"
+put = "base=base(),frame=frame(),"
+check = "print-current"
+says = "the script makes"
+
+[[mistake]]
+what = "The pad line runs ten times faster"
+file = "design"
+find = '''khz = 100
+cable_m = 0.2'''
+put = '''khz = 1000
+cable_m = 0.2'''
+check = "lines-pads"
+says = "rise time"
+
+[[mistake]]
+what = "The pad boards moved in the case script"
+file = "case"
+find = '''x0,y0=-120+60*ix,26+60*iy
+    return box(x0+.02'''
+put = '''x0,y0=-117+60*ix,26+60*iy
+    return box(x0+.02'''
+check = "fit-pads-held"
+says = "has moved"
+
+[[mistake]]
+what = "A sensor is added to the design and nowhere else"
+file = "design"
+find = "6 = { analog"
+put = "6 = { light = 0x23, analog"
+check = "papers-parts"
+says = "light"
+
+[[mistake]]
+what = "The guide has a new number, but the PDF was not exported again"
+file = "guide"
+find = "7 of 100 mm"
+put = "8 of 100 mm"
+check = "papers-pages"
+says = "the PDF is older"
+
+[[mistake]]
+what = "A part on the shopping list has another name in the guide"
+file = "guide"
+find = "Adafruit ADS1115 board, 1085"
+put = "Adafruit ADS1015 board, 1083"
+check = "papers-parts"
+says = "parts list does not say"
+
+[[mistake]]
+what = "The base has no opening for the Pi's memory card"
+file = "case"
+find = '''box(8,193,-1,23,218,4)'''
+put = '''box(8,193,-9,23,218,-8)'''
+check = "print-current"
+says = "STL file is up to"
+
+[[mistake]]
+what = "The pad posts are 3 mm too short"
+file = "case"
+find = '''BASE-.1,PCB_Z,6) for x,y in pad_posts()'''
+put = '''BASE-.1,PCB_Z-3,6) for x,y in pad_posts()'''
+check = "fit-pads-held"
+says = "does not end at the underside"
+
+[[mistake]]
+what = "The knob buttons are pulled down instead of up"
+file = "program"
+find = '''INPUT_PULLUP'''
+put = '''INPUT_PULLDOWN'''
+check = "program-knobs"
+says = " said ["
+
+[[mistake]]
+what = "The settings ask for ten times the speed"
+file = "setup"
+find = '''i2c2-pi5,baudrate=100000'''
+put = '''i2c2-pi5,baudrate=1000000'''
+check = "papers-pins"
+says = "does not turn on i2c2-pi5"
+
+[[mistake]]
+what = "The guide's pin chart has the wrong hub wire"
+file = "guide"
+find = '''Hub blue'''
+put = '''Hub yellow'''
+check = "papers-pins"
+says = "the wire is blue"
+
+[[mistake]]
+what = "The guide's step for button 3 names an old pin"
+file = "guide"
+find = '''button 3 to 22 and 30'''
+put = '''button 3 to 15 and 30'''
+check = "papers-pins"
+says = "does not say"
+
+[[mistake]]
+what = "Two wires are crossed in the jack drawing"
+file = "guide"
+find = '''d="M104 52H226"'''
+put = '''d="M104 86H226"'''
+check = "papers-sound"
+says = "the jack drawing joins"
+
+[[mistake]]
+what = "The top vents are left out of the shape"
+file = "case"
+find = '''y1,79) for i in range(33)]'''
+put = '''y1,79) for i in range(33) if 0]'''
+check = "heat-vents"
+says = "of openings side by side"
+
+[[mistake]]
+what = "The sound clock is on a pin that can't make one"
+file = "design"
+find = '''from = "12"
+to = "codec.BCLK"'''
+put = '''from = "16"
+to = "codec.BCLK"'''
+check = "wiring-pins"
+says = "only works on GPIO18"
+
+[[mistake]]
+what = "The pad cable is 4 m long"
+file = "design"
+find = '''khz = 100
+cable_m = 0.2'''
+put = '''khz = 100
+cable_m = 4'''
+check = "lines-pads"
+says = "the standard allows 400"
+
+[[mistake]]
+what = "The guide installs a program the installer doesn't"
+file = "installer"
+find = ''' python3-lgpio'''
+put = ''''''
+check = "papers-copies"
+says = "different system programs"
+
+[[mistake]]
+what = "The small screens are switched off after drawing"
+file = "program"
+find = '''d.show()'''
+put = '''d.show(); d.poweroff()'''
+check = "program-screens"
+says = "dots lit"

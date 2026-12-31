@@ -2,13 +2,13 @@
     python3 realfit.py <folder holding the maker files>     reports every overlap between a real part and a print or another part
 Maker files: 1119 3692 3954 4440 5626 5880 1085 .step (github.com/adafruit/Adafruit_CAD_Parts), screen.stp (files.waveshare.com, 8.8inch DSI LCD),
 pi5/rpi-5b_no_graphics.step (datasheets.raspberrypi.com/rpi5/RaspberryPi5-step.zip)"""
-import sys, os, itertools, cadquery as cq
+import sys, os, hashlib, itertools, cadquery as cq
 D=os.path.abspath(sys.argv[1]); sys.path.insert(0,os.getcwd())
 import visor_case as v
 ROW=getattr(v,'ROW_Y',14.5); W=v.WALL; X,Y,Z=(1,0,0),(0,1,0),(0,0,1); O=(0,0,0)
 def load(f,mn=0):   # keeps solids whose outer box is over mn mm3; remembers the result, because the Pi model takes a minute to read
-    c=os.path.join(D,f'{f.replace("/","_")}.{mn}.brep')
-    if os.path.exists(c) and os.path.getmtime(c)>os.path.getmtime(os.path.join(D,f)): return cq.Shape.importBrep(c).Solids()
+    h=hashlib.sha256(open(os.path.join(D,f),'rb').read()).hexdigest()[:12]; c=os.path.join(D,f'{f.replace("/","_")}.{mn}.{h}.brep')   # named after the contents, so a new model is never mistaken for the old one
+    if os.path.exists(c): return cq.Shape.importBrep(c).Solids()
     ss=cq.importers.importStep(os.path.join(D,f)).solids().vals()
     if mn: ss=[s for s in ss if (lambda b:b.xlen*b.ylen*b.zlen)(s.BoundingBox())>mn]
     cq.Compound.makeCompound(ss).exportBrep(c); return ss

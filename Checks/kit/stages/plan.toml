@@ -1,0 +1,22 @@
+title = "The plan"
+
+[[item]]
+id = "purpose"
+ask = "Is it written down what the finished thing must do?"
+how = "List what it must do, and what it will not do."
+aim = 1
+before = "order"
+
+[[item]]
+id = "unknowns"
+ask = "Are the riskiest unknowns listed, with a cheap way to test each?"
+how = "Name the three things most likely to sink the project. Plan a small test for each."
+aim = 1
+before = "order"
+
+[[item]]
+id = "outside-eye"
+ask = "Has someone who did not design it looked it over?"
+how = "Ask a person who knows the field, or run reviews with fresh eyes. Keep their findings and what you did about them."
+aim = 2
+before = "order"

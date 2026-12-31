@@ -1,0 +1,25 @@
+# One project. "root" is your whole project folder, seen from this one. The paths under [files] start there.
+[project]
+name = "My project"
+root = "../.."
+# Take only what you need. Each name is a file in kit/stages, or in a "stages" folder of your own next to this file.
+stages = ["plan", "parts", "power", "wiring", "first-power", "finished"]
+
+# Short names for the files your checks and answers look at. Stars work: "Print files/*.stl"
+[files]
+design = "CHANGE-ME"
+
+# A question only this project has:
+# [[extra]]
+# stage = "power"
+# id = "battery"
+# ask = "Does it run for four hours on the battery?"
+# how = "Run it from full until it stops."
+# aim = 4                    # the level you want, 1 to 5
+# before = "use"             # order, print, solder, power, close or use
+
+# A file from a maker, too big or not yours to keep in the project:
+# [[maker]]
+# file = "sensor.step"
+# url = "https://..."
+# sha256 = ""                # "check.py fetch" tells you what to write here

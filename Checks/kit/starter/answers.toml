@@ -1,0 +1,10 @@
+# Your answers, grouped by stage. Anything you leave out shows up as open.
+#
+#   [power]
+#   budget = { checks = ["power-budget"], note = "2.1 A of 3 A." }            the score comes from the check
+#   fault  = { level = 1, note = "The supply stops at 3 A." }                 the score is your own, 1 to 3
+#   drop   = { skip = "All cables are under 10 cm." }                         not needed, and why
+#   measured = { level = 4, tried = { date = 2027-01-31, by = "Sam", what = "1.9 A at full brightness" } }
+#
+# More words you can use: link = "notes/power.md", watch = ["design"] (then sign it: check.py sign power.fault),
+# and accepted = [{ concern = "words from the concern", why = "why it is fine" }], which only the project's owner should write.

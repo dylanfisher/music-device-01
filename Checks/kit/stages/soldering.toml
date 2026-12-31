@@ -1,0 +1,29 @@
+title = "Soldering"
+
+[[item]]
+id = "count"
+ask = "Is every joint needed, and is the count right?"
+how = "Give each joint a reason. Compare the count with the guide."
+aim = 2
+before = "solder"
+
+[[item]]
+id = "direction"
+ask = "Can a beginner tell which way every board goes?"
+how = "Check the pictures against maker photos. Point to something printed on the board."
+aim = 2
+before = "solder"
+
+[[item]]
+id = "undo"
+ask = "Can each step be tested before the next one hides it?"
+how = "Write the test after each job. Test boards one by one before joining them."
+aim = 1
+before = "solder"
+
+[[item]]
+id = "joints"
+ask = "Did every joint pass its test?"
+how = "Meter on beep: joined where it should be, and silent between neighbours."
+aim = 4
+before = "power"

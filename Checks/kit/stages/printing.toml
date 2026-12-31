@@ -1,0 +1,36 @@
+title = "3D printing"
+
+[[item]]
+id = "mesh"
+ask = "Is every file closed, one piece, and small enough for the bed?"
+how = "Run the mesh check."
+aim = 3
+before = "print"
+
+[[item]]
+id = "current"
+ask = "Do the print files match the design script as it is now?"
+how = "Build the shapes again and compare."
+aim = 3
+before = "print"
+
+[[item]]
+id = "slices"
+ask = "Does every file slice, without supports it should not need?"
+how = "Slice it with the settings from the guide. Read the time and weight."
+aim = 3
+before = "print"
+
+[[item]]
+id = "shrink"
+ask = "Is shrinkage measured, not guessed?"
+how = "Print a strip as long as the longest part, and measure it."
+aim = 4
+before = "print"
+
+[[item]]
+id = "test-piece"
+ask = "Did a small test piece work before the big print?"
+how = "Print the tightest spots only: holes, inserts, pegs."
+aim = 4
+before = "print"

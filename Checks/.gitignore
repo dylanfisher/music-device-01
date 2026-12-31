@@ -1,0 +1,3 @@
+# makers' files: "check.py fetch" gets them
+makers/
+.pytest_cache/

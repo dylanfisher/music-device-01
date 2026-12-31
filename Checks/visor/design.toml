@@ -1,0 +1,339 @@
+# What the Visor is made of and how it is connected. The checks compare the guide, the wiring page and the program with this file.
+# If you change a wire, a part or a number in the build, change it here too, then run: python check.py run
+
+[controller]
+board = "pi5"
+
+# ---- facts shared by parts of one kind. kit/wiring.py explains the words. "estimate" means nobody publishes it: measure it.
+[kind.pad]                          # Adafruit 3954
+buy = "Adafruit NeoTrellis 4×4 driver board, 3954"
+supply = [4.5, 5.5]                 # its light driver chip (74AHCT1G125) needs 4.5 V
+drives = 3.3                        # the "Vi2c" link is joined to 3V. Solder job 2 measures it on every board
+ma = [26, 122]                      # chip 10 mA and 16 lights: dark, and white at 10%. See [light]
+pullups = [10000, 10000]            # one on each side of a voltage shifter. When the line is low the shifter conducts, so both count
+pf = 27                             # estimate: two chips and the tracks
+[kind.knob]                         # Adafruit 5880
+buy = "Adafruit I2C rotary encoder board, 5880"
+supply = [3.0, 5.5]
+drives = 3.3
+ma = [8, 15]                        # estimate, with its light off
+pullups = [10000, 10000]            # the same two sides
+pf = 24                             # estimate
+[kind.small_screen]                 # Adafruit 4440
+buy = "Adafruit 0.91\" OLED, STEMMA QT, 4440"
+supply = [3.0, 5.5]
+drives = 3.3
+ma = [10, 25]                       # estimate. More dots lit means more
+pullups = [10000, 10000]            # one on each side of a voltage shifter, from Adafruit's board file
+pf = 24                             # estimate
+
+[kind.button]
+buy = "12 mm tactile buttons, 6 mm tall, pack of 10, 1119"
+pack = 10
+passive = true
+
+# ---- parts. "called" is the name the scan in the test program prints for it
+[parts]
+pad2 = { kind = "pad" }             # the cable goes into board 2. The others are joined to it
+pad1 = { kind = "pad", plugs_into = "pad2" }
+pad3 = { kind = "pad", plugs_into = "pad2" }
+pad4 = { kind = "pad", plugs_into = "pad2" }
+pad5 = { kind = "pad", plugs_into = "pad2" }
+pad6 = { kind = "pad", plugs_into = "pad2" }
+pad7 = { kind = "pad", plugs_into = "pad2" }
+pad8 = { kind = "pad", plugs_into = "pad2" }
+screen1 = { kind = "small_screen", plugs_into = "hub", called = "screen 1" }
+screen2 = { kind = "small_screen", plugs_into = "hub", called = "screen 2" }
+screen3 = { kind = "small_screen", plugs_into = "hub", called = "screen 3" }
+screen4 = { kind = "small_screen", plugs_into = "hub", called = "screen 4" }
+volume = { kind = "knob", plugs_into = "hub", called = "volume knob" }
+knob4 = { kind = "knob", plugs_into = "hub", called = "knobs 1 to 4" }
+knob3 = { kind = "knob", plugs_into = "knob4", called = "knobs 1 to 4" }
+knob2 = { kind = "knob", plugs_into = "knob3", called = "knobs 1 to 4" }
+knob1 = { kind = "knob", plugs_into = "knob2", called = "knobs 1 to 4" }
+knob8 = { kind = "knob", plugs_into = "hub", called = "knobs 5 to 8" }
+knob7 = { kind = "knob", plugs_into = "knob8", called = "knobs 5 to 8" }
+knob6 = { kind = "knob", plugs_into = "knob7", called = "knobs 5 to 8" }
+knob5 = { kind = "knob", plugs_into = "knob6", called = "knobs 5 to 8" }
+button1 = { kind = "button" }
+button2 = { kind = "button" }
+button3 = { kind = "button" }
+button4 = { kind = "button" }
+
+[parts.hub]                         # Adafruit 5626
+buy = "Adafruit PCA9548 8-port hub, STEMMA QT, 5626"
+supply = [2.3, 3.6]                 # the chip takes up to 5.5 V, but the board pulls its data lines up to the same voltage, and the Pi only allows 3.3 V
+drives = 3.3
+ma = [1, 5]
+pullups = [10000, 10000]            # both sides of the shifter at its input, from Adafruit's board file. The ports have none of their own
+pf = 24
+[parts.codec]                       # Codec Zero: uses both 3.3 V and 5 V
+buy = "Raspberry Pi Codec Zero"
+supply = [3.0, 5.25]
+drives = 3.3
+ma = [20, 60]                       # estimate
+[parts.screen]                      # Waveshare 28982
+buy = "Waveshare 8.8inch DSI LCD, 480×1920, part 28982"
+data_by = "flat cable to CAM/DISP 1"
+supply = [4.75, 5.25]
+ma = [600, 1200]                    # estimate: Waveshare gives no figure
+[parts.analog]                      # Adafruit 1085
+buy = "Adafruit ADS1115 board, 1085"
+called = "analog"
+supply = [2.0, 5.5]
+drives = 3.3
+ma = [1, 5]
+pullups = [10000]                   # estimate
+pf = 24
+plugs_into = "hub"
+
+[source.usb_port_4]                 # the Pi's fourth USB port, for the pads
+volts = 5.0
+ma = 1600                           # all four ports together
+from_controller = true
+
+# ---- wires to the Pi's 40 pins
+[[wire]]
+from = "17"
+to = "hub.VIN"
+does = "power"
+
+[[wire]]
+from = "25"
+to = "hub.GND"
+does = "ground"
+
+[[wire]]
+from = "31"
+to = "hub.SDA"
+does = "sda"
+
+[[wire]]
+from = "26"
+to = "hub.SCL"
+does = "scl"
+
+[[wire]]
+from = "7"
+to = "pad2.SDA"
+does = "sda"
+
+[[wire]]
+from = "29"
+to = "pad2.SCL"
+does = "scl"
+
+[[wire]]
+from = "1"
+to = "codec.3V3"
+does = "power"
+
+[[wire]]
+from = "2"
+to = "codec.5V"
+does = "power"
+
+[[wire]]
+from = "3"
+to = "codec.SDA"
+does = "sda"
+
+[[wire]]
+from = "5"
+to = "codec.SCL"
+does = "scl"
+
+[[wire]]
+from = "12"
+to = "codec.BCLK"
+does = "i2s clock"
+
+[[wire]]
+from = "14"
+to = "codec.GND"
+does = "ground"
+
+[[wire]]
+from = "20"
+to = "codec.GND2"
+does = "ground"
+
+[[wire]]
+from = "35"
+to = "codec.LRCLK"
+does = "i2s frame"
+
+[[wire]]
+from = "38"
+to = "codec.ADC"
+does = "i2s in"
+
+[[wire]]
+from = "40"
+to = "codec.DAC"
+does = "i2s out"
+
+[[wire]]
+from = "4"
+to = "screen.5V"
+does = "power"
+
+[[wire]]
+from = "6"
+to = "screen.GND"
+does = "ground"
+
+[[wire]]
+from = "37"
+to = "button1.A"
+does = "press"
+
+[[wire]]
+from = "39"
+to = "button1.B"
+does = "ground"
+
+[[wire]]
+from = "36"
+to = "button2.A"
+does = "press"
+
+[[wire]]
+from = "34"
+to = "button2.B"
+does = "ground"
+
+[[wire]]
+from = "22"
+to = "button3.A"
+does = "press"
+
+[[wire]]
+from = "30"
+to = "button3.B"
+does = "ground"
+
+[[wire]]
+from = "11"
+to = "button4.A"
+does = "press"
+
+[[wire]]
+from = "9"
+to = "button4.B"
+does = "ground"
+
+[[wire]]
+from = "usb_port_4"
+to = "pad2.VIN"
+does = "power"
+
+[[wire]]
+from = "usb_port_4"
+to = "pad2.GND"
+does = "ground"
+
+# ---- I2C lines
+[[bus]]
+name = "pads"
+controller = "i2c2-pi5"
+sda = "7"
+scl = "29"
+khz = 100
+cable_m = 0.2
+devices = { pad1 = 0x2E, pad2 = 0x2F, pad3 = 0x30, pad4 = 0x31, pad5 = 0x32, pad6 = 0x33, pad7 = 0x34, pad8 = 0x35 }
+
+[[bus]]
+name = "hub"
+controller = "i2c3-pi5"
+sda = "31"
+scl = "26"
+khz = 100
+cable_m = 0.8                       # the Pi to the hub, and the longest chain of knobs
+devices = { hub = 0x70 }
+[bus.port]
+0 = { screen1 = 0x3C }
+1 = { screen2 = 0x3C }
+2 = { screen3 = 0x3C }
+3 = { screen4 = 0x3C }
+4 = { volume = 0x36 }
+5 = { knob1 = 0x36, knob2 = 0x37, knob3 = 0x38, knob4 = 0x3A }
+6 = { analog = 0x48 }
+7 = { knob5 = 0x36, knob6 = 0x37, knob7 = 0x38, knob8 = 0x3A }
+
+[[bus]]
+name = "sound"
+controller = "i2c1"
+sda = "3"
+scl = "5"
+khz = 100
+devices = { codec = 0x1A }
+
+# ---- currents that are not a part on a wire, in milliamps, [likely, high]
+[current]
+pi = [1600, 2400]                   # the board alone, busy. estimate
+fan = [100, 200]                    # estimate
+knob_light_white = 40               # the light on one knob board at full white. estimate at 3.3 V
+
+[light]                             # one of the 128 pad lights
+color_full_ma = 20                  # one color at full strength, high side for WS2812B
+idle_ma = 1                         # when dark
+chip_ma = 10                        # the rest of each pad board
+
+[limit]
+supply_ma = 5000                    # official 27 W supply at 5 V
+brightness = 0.12                   # the test program must not go above this
+
+# ---- the pad cable, for the voltage loss
+[pad_feed]
+usb_volts_low = 4.75                # lowest a USB port may give
+awg = 28                            # estimate: the thinnest usual size for these cables
+metres = 0.5                        # 300 mm USB cable and 200 mm pad cable
+jumper_metres = 0                   # extra wire between those two cables. The guide joins them with one header pin on each wire
+contacts = 4                        # plugs in a row, each way: USB, both ends of the header pin, pad plug
+contact_ohm = 0.02
+board_track = [0.41, 55]            # width and length in mm of the narrowest 5 V track across one board
+enters_at = 2
+
+# ---- soldering, one line for each kind of joint
+[[solder]]
+job = "Knob numbers"
+joints = 6
+why = "One blob each on knobs 2, 3, 4, 6, 7 and 8. Four boards on one port need four numbers."
+[[solder]]
+job = "Pad numbers"
+joints = 12
+why = "Eight boards on one line need eight numbers."
+[[solder]]
+job = "Joining pads"
+joints = 40
+why = "Ten joins of SDA, SCL, GND and VIN. INT is not used."
+[[solder]]
+job = "Front buttons"
+joints = 8
+why = "Two wires on each."
+[[solder]]
+job = "Power button"
+joints = 4
+why = "Two pins and two wires. Optional."
+[[solder]]
+job = "Sound pins"
+joints = 8
+why = "Two strips of four on the Codec Zero."
+[[solder]]
+job = "Sound jacks"
+joints = 10
+why = "Seven wires to the Codec Zero and three between jacks. Where two wires share a tab, it is counted as one joint."
+
+[sound]                             # what each pin of the Codec Zero's two rows goes to, pin 1 first
+aux_in = ["Stereo in, tip", "Stereo in, sleeve", "Stereo in, ring", ""]
+aux_out = ["Left out, tip", "Left out, sleeve", "Right out, tip", "Right out, sleeve"]
+links = ["Left tip to headphone tip", "Right tip to headphone ring", "Sleeves to headphone sleeve"]
+
+[cables]                            # STEMMA QT cables to buy, by length in mm
+100 = 7
+300 = 6
+400 = 1
+
+[heat]                              # watts inside the case, [likely, high]. estimate
+watts = [12, 20]

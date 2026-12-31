@@ -1,0 +1,29 @@
+title = "Power"
+
+[[item]]
+id = "budget"
+ask = "Is there enough current for everything at once, with room to spare?"
+how = "Add up the highest current of every part on each supply. Compare with the limit of the supply."
+aim = 2
+before = "order"
+
+[[item]]
+id = "drop"
+ask = "Does the farthest part still get enough voltage?"
+how = "Work out the loss in cables, plugs and boards, there and back."
+aim = 2
+before = "order"
+
+[[item]]
+id = "fault"
+ask = "What limits the current if something shorts?"
+how = "Name the fuse, switch or supply limit, and check that the thinnest wire can carry that much."
+aim = 2
+before = "power"
+
+[[item]]
+id = "measured"
+ask = "Does the real current match the sum?"
+how = "Measure with a USB power meter or multimeter, idle and at the brightest and loudest setting."
+aim = 4
+before = "close"

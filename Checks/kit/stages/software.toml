@@ -1,0 +1,36 @@
+title = "Software"
+
+[[item]]
+id = "runs"
+ask = "Does the program run from start to end with the real libraries?"
+how = "Run it on simulated boards before the real ones."
+aim = 3
+before = "solder"
+
+[[item]]
+id = "right-place"
+ask = "Does each button, light and knob report the right place?"
+how = "Press every one in the simulation, allowing for boards that are turned."
+aim = 3
+before = "solder"
+
+[[item]]
+id = "safe-limits"
+ask = "Does the program itself keep within the power limits?"
+how = "Read the light settings from the bytes it really sends."
+aim = 3
+before = "power"
+
+[[item]]
+id = "faults"
+ask = "Does it say something useful when a part is missing?"
+how = "Take parts away in the simulation and read what it prints."
+aim = 3
+before = "solder"
+
+[[item]]
+id = "setup"
+ask = "Do the setup steps work on a clean computer?"
+how = "Follow the steps on a fresh card, exactly as written."
+aim = 4
+before = "close"

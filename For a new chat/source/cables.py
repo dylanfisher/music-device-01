@@ -86,9 +86,9 @@ if __name__=='__main__':
         s=x.val() if len(x.vals())==1 else cq.Compound.makeCompound(x.vals()); p,t=s.tessellate(.1,.3); M[k]=trimesh.Trimesh([q.toTuple() for q in p],t)
     for c in C:
         q=at(c); n=L(q); o=tight(c,1) if c['sys']!='usb' else 0; flag='' if o<c['buy']*.98 and n<c['buy']*1.0 else '  <<< SHORT'
-        hit={}
+        hit={}; r=q[4:-4]; fine=np.vstack([np.linspace(a,b,max(2,int(np.linalg.norm(b-a)/.5)+1)) for a,b in zip(r,r[1:])])   # a point every half millimeter, so thin walls are not skipped
         for k,m in M.items():
-            lo,hi=m.bounds; e=3; sel=q[4:-4]; sel=sel[((sel>lo)&(sel<hi)).all(1)]
+            lo,hi=m.bounds; sel=fine; sel=sel[((sel>lo)&(sel<hi)).all(1)]
             if len(sel):
                 w=sel[m.contains(sel)]
                 if len(w): hit[k]=(len(w),w.mean(0).round(1).tolist())

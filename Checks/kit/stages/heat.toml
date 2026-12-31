@@ -1,0 +1,15 @@
+title = "Heat"
+
+[[item]]
+id = "estimate"
+ask = "Is there enough airflow for the heat inside?"
+how = "Add up the watts and estimate how warm the air gets."
+aim = 2
+before = "print"
+
+[[item]]
+id = "measured"
+ask = "Is it cool enough after an hour of hard work in the closed case?"
+how = "Log the temperature with everything on."
+aim = 4
+before = "use"

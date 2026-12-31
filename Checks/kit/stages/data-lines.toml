@@ -1,0 +1,36 @@
+title = "Data lines (I2C)"
+
+[[item]]
+id = "addresses"
+ask = "Can every part be told apart?"
+how = "List every address on every line. No two may match on the same line."
+aim = 2
+before = "order"
+
+[[item]]
+id = "levels"
+ask = "Does no pin ever see more voltage than it allows?"
+how = "Check where the pull-up resistors go, then measure before connecting the controller."
+aim = 2
+before = "order"
+
+[[item]]
+id = "strength"
+ask = "Are the pull-up resistors within the limits, all added together?"
+how = "Count the resistors on every board on the line. Work out the current and the rise time."
+aim = 2
+before = "order"
+
+[[item]]
+id = "speed"
+ask = "Is the line fast enough for what the program needs?"
+how = "Count the bytes in one loop, or run the program on the simulated line."
+aim = 2
+before = "order"
+
+[[item]]
+id = "real-signal"
+ask = "Do the lines work with every part connected?"
+how = "Scan 1,000 times without a miss. If you can, look at the signal with an oscilloscope."
+aim = 4
+before = "close"

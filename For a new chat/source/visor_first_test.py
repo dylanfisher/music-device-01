@@ -1,6 +1,7 @@
 """Visor first test. Run one part at a time, for example:
     python3 visor_first_test.py scan
     python3 visor_first_test.py pads      (press pads, they light up)
+    python3 visor_first_test.py white     (all pads white, to measure their voltage)
     python3 visor_first_test.py knobs     (turn and push the nine knobs)
     python3 visor_first_test.py screens   (names appear on the four small screens)
     python3 visor_first_test.py buttons   (press the four front buttons)
@@ -15,6 +16,8 @@ KNOBS = {5: (0x36, 0x37, 0x38, 0x3A),   # knobs 1 to 4 on hub port 5
 FRONT = [26, 16, 25, 17]            # GPIO numbers of the front buttons, left to right
 HUB = {0: 'screen 1', 1: 'screen 2', 2: 'screen 3', 3: 'screen 4',
        4: 'volume knob', 5: 'knobs 1 to 4', 6: 'analog + outside port', 7: 'knobs 5 to 8'}
+
+NO_HUB = 'The hub does not answer. If it is connected, switch off and check its wires: red 17, black 25, blue 31, yellow 26.'
 
 def bus(n):
     from adafruit_extended_bus import ExtendedI2C
@@ -32,15 +35,39 @@ def find(i2c):
     finally:
         i2c.unlock()
 
+def parts(port):
+    """What should answer on a hub port: {number: name}"""
+    if port in KNOBS:
+        return {a: f'knob {i + (1 if port == 5 else 5)}' for i, a in enumerate(KNOBS[port])}
+    return {4: {0x36: 'volume knob'}, 6: {0x48: 'analog board (optional)'}}.get(port, {0x3C: HUB[port]})
+
+def need(ports):
+    """Gives the hub, or stops and says what is missing."""
+    if 0x70 not in find(bus(3)):
+        sys.exit(NO_HUB)
+    h = hub()
+    gone = []
+    for port in ports:
+        got = find(h[port])
+        gone += [f'{name} (hub port {port})' for a, name in parts(port).items() if a not in got]
+    if gone:
+        sys.exit('Not found: ' + ', '.join(gone) + '. Switch off, then check the cable and the number of each one.')
+    return h
+
 def scan():
     got = find(bus(2))
     want = [a for row in PADS for a in row]
     print('Pad boards found:', [hex(a) for a in got if a in want], 'missing:', [hex(a) for a in want if a not in got])
+    if 0x70 not in find(bus(3)):
+        print(NO_HUB)
+        return
     h = hub()
     for port, name in HUB.items():
-        print('Hub port', port, f'({name}):', [hex(a) for a in find(h[port]) if a != 0x70] or 'nothing found')
+        got = [a for a in find(h[port]) if a != 0x70]
+        gone = [n for a, n in parts(port).items() if a not in got]
+        print('Hub port', port, f'({name}):', [hex(a) for a in got] or 'nothing found', 'missing: ' + ', '.join(gone) if gone else '')
 
-def pads():
+def grid():
     from adafruit_neotrellis.neotrellis import NeoTrellis
     from adafruit_neotrellis.multitrellis import MultiTrellis
     i2c = bus(2)
@@ -48,6 +75,25 @@ def pads():
     for row in t._trelli:
         for b in row:
             b.pixels.brightness = BRIGHT
+    return t
+
+def white():
+    t = grid()
+    for y in range(8):
+        for x in range(16):
+            t.color(x, y, (255, 255, 255))
+    print('All pads are white. Measure between VIN and GND on pad board 8: 4.5 volts or more is good.')
+    try:
+        while True:
+            time.sleep(1)
+    finally:
+        for y in range(8):
+            for x in range(16):
+                t.color(x, y, (0, 0, 0))
+
+def pads():
+    from adafruit_neotrellis.neotrellis import NeoTrellis
+    t = grid()
     def place(n):                   # each board sits turned half way round, so count its four pads backwards
         return n // 4 * 4 + 4 - n % 4
     def hit(x, y, edge):
@@ -67,7 +113,7 @@ def pads():
 
 def knobs():
     from adafruit_seesaw import seesaw, rotaryio, digitalio
-    h = hub()
+    h = need([4, 5, 7])
     where = [(port, a) for port in KNOBS for a in KNOBS[port]]
     ks = [(f'knob {i + 1}', seesaw.Seesaw(h[port], addr=a)) for i, (port, a) in enumerate(where)]
     ks.append(('volume', seesaw.Seesaw(h[4], addr=0x36)))
@@ -87,7 +133,7 @@ def knobs():
 def screens():
     import adafruit_ssd1306
     from PIL import Image, ImageDraw
-    h = hub()
+    h = need([0, 1, 2, 3])
     for port, word in enumerate(('SHIFT', 'PLAY', 'RECORD', 'PATCH')):
         d = adafruit_ssd1306.SSD1306_I2C(128, 32, h[port], addr=0x3C)
         img = Image.new('1', (128, 32))
@@ -109,7 +155,7 @@ def buttons():
         time.sleep(0.02)
 
 if __name__ == '__main__':
-    tests = dict(scan=scan, pads=pads, knobs=knobs, screens=screens, buttons=buttons)
+    tests = dict(scan=scan, pads=pads, white=white, knobs=knobs, screens=screens, buttons=buttons)
     if len(sys.argv) != 2 or sys.argv[1] not in tests:
         sys.exit(__doc__)
     try:

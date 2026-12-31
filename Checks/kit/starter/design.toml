@@ -1,0 +1,38 @@
+# What is connected to what. The start of kit/wiring.py explains every word, with examples.
+# This example is one sensor on a Raspberry Pi 5. Replace it with your own.
+[controller]
+board = "pi5"
+
+[parts.sensor]
+supply = [3.0, 3.6]
+drives = 3.3
+ma = [2, 5]
+pullups = [10000]
+
+[[wire]]
+from = "1"
+to = "sensor.VIN"
+does = "power"
+
+[[wire]]
+from = "9"
+to = "sensor.GND"
+does = "ground"
+
+[[wire]]
+from = "3"
+to = "sensor.SDA"
+does = "sda"
+
+[[wire]]
+from = "5"
+to = "sensor.SCL"
+does = "scl"
+
+[[bus]]
+name = "sensors"
+controller = "i2c1"
+sda = "3"
+scl = "5"
+khz = 100
+devices = { sensor = 0x48 }

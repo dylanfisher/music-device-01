@@ -42,6 +42,15 @@ Solder joints went from 104 to 88. Checked against Adafruit's NeoTrellis and enc
 - Each pad board sits turned half way round (its key 1 is front right), as in the case model. The test program allows for this, and the Pi software must too.
 - The silicone has eight pegs per sheet that sit in holes in the pad board. Their length is not published. 36 base posts moved clear of them. The old base is in Print files/Originals before post change.
 
+## Walkthrough review (31 December 2026)
+Reviewers walked the guide as a beginner. Changed in the guide, shopping list and test program:
+- Pad power: the USB cable and pad cable join with one header pin per wire. 300 mm jumpers lost too much voltage for board 8 (needs 4.5 V). `visor_first_test.py white` lights every pad so it can be measured.
+- Screen power: the wires in Waveshare's box are yellow, blue, purple and green. The guide finds 5 V and ground with the meter, from the labelled FAN pins beside the screen's white socket.
+- Left and right always mean as you sit and play.
+- Everything is tested again before the deck goes on and before the back is lowered. Every sound socket has a test.
+- The test program names missing knobs and small screens, and says when the hub does not answer.
+- The checks for all of this are in Checks/. Start with its README.md.
+
 ## Next step offered, not started
 Recheck wiring from maker documents, test the program on simulated boards, walk the guide as a beginner, and make small test prints.
 The software for the Pi has not been written. Patches/core and Patches/patches have no browser code, so they are meant to move there. The pads, knobs, screens and sound still need a Pi version.
