@@ -2,7 +2,7 @@
 
 A desktop synth you can build yourself: 128 light-up pads, eight knobs and one very wide touch screen, run by a Raspberry Pi 5 in a 3D-printed case.
 
-![3D rendering of the Visor: a cream case with a 16 by 8 grid of colored pads, a wide screen above them and eight knobs along the top](images/visor.png)
+![3D rendering of the Visor, turned to show its right side: a cream case with a 16 by 8 grid of pads, eight knobs, and a wide screen with the eight storytellers of the Rumor patch](images/visor.png)
 
 > [!WARNING]
 > **Nobody has built this yet.** The case has only been checked on a computer. The wiring and the hardware test program have never run on real parts, and the synth software for the Pi still has to be written. Ask someone who knows electronics to check the design before you power it on.
