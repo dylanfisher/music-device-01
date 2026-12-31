@@ -45,8 +45,6 @@ The [patches README](Patches/README.md) explains how to write your own patch, an
 
 Parts and plastic cost about $700 before tax and shipping. There are about 100 solder points.
 
-![Line drawing of the inside of the Visor](Build%20guide/img/inside.png)
-
 ## Build one
 
 GitHub shows HTML files as code, so download or clone the project and open them in a browser.
