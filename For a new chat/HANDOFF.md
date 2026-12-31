@@ -32,7 +32,15 @@ The review had 19 findings. All were applied except finding 2: the case is model
 The patches from that time now live in Patches/.
 
 ## Hardware fit review (30 December 2026)
-Every part on the shopping list was checked against maker sources; results are in Print watch list.html. The screen is 240.5 x 68.0 x 17.6 mm (Waveshare STEP file), not 231.3 x 64.3 x 13.5, so the back section and frame were redrawn (SLOPE 72 to 85.4, knob row 1 mm back). Also fixed: foam ledges moved off the screen's flat circuit, network screw slots, USB openings, small-display windows, switch leg slots, deeper button caps, relief for the knob boards' locating tab, PAD_HOLE 11.0. Earlier files are in Print files/Originals before screen change. All pieces slice in Bambu Studio for a P2S with no supports. The base did not change.
+Every part on the shopping list was checked against maker sources; results are in Print watch list.html. The screen is 240.5 x 68.0 x 17.6 mm (Waveshare STEP file), not 231.3 x 64.3 x 13.5, so the back section and frame were redrawn (SLOPE 72 to 85.4, knob row 1 mm back). Also fixed: foam ledges moved off the screen's flat circuit, network screw slots, USB openings, small-display windows, switch leg slots, deeper button caps, relief for the knob boards' locating tab, PAD_HOLE 11.0. Earlier files are in Print files/Originals before screen change. All pieces slice in Bambu Studio for a P2S with no supports. The base did not change that day.
+
+## Solder review (31 December 2026)
+Solder joints went from 104 to 88. Checked against Adafruit's NeoTrellis and encoder board files and Raspberry Pi's Codec Zero pages.
+- Knobs run in two groups of four: 1 to 4 on hub port 5, 5 to 8 on hub port 7. Both groups use 0x36, 0x37, 0x38, 0x3A. The hub has no spare port now.
+- The pad boards' INT pads are not bridged. Nothing uses them. All ten places where boards meet are still joined, so one bad joint does not cut off a board.
+- The pad board jumper table stayed as it was on purpose. Using A3 and A4 would save three blobs, but puts the addresses out of order.
+- Each pad board sits turned half way round (its key 1 is front right), as in the case model. The test program allows for this, and the Pi software must too.
+- The silicone has eight pegs per sheet that sit in holes in the pad board. Their length is not published. 36 base posts moved clear of them. The old base is in Print files/Originals before post change.
 
 ## Next step offered, not started
 Recheck wiring from maker documents, test the program on simulated boards, walk the guide as a beginner, and make small test prints.

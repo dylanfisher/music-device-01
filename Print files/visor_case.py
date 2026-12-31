@@ -115,8 +115,9 @@ def small_posts():
     p=[(x+MUX[0],y+MUX[1]) for x,y in MUXH]+[(x+ADS[0],y+ADS[1]) for x,y in ADSH]
     return p
 def pad_posts():
-    P=[(x,y) for x in(-119.5,-60,0,60,119.5) for y in(28.6,41,71,86,101,131,143.4)]
-    return P+[(x,y) for x in(-90,-30,30,90) for y in(41,71,101,131)]
+    y1=[c+d for c in(56,116) for d in(-10.5,19.5)]    # clear of the eight holes per pad board that the silicone's pegs sit in (15 mm from each board's middle)
+    P=[(x,y) for x in(-119.5,-60,0,60,119.5) for y in(28.6,86,143.4,*y1)]
+    return P+[(x,y) for x in(-90,-30,30,90) for y in y1]
 def base():
     a=box(-W/2,0,0,W/2,YB,BASE).edges('|Z and <Y').fillet(6)
     a=add(a,[cylz(x,y,BASE-.1,PCB_Z,6) for x,y in pad_posts()])

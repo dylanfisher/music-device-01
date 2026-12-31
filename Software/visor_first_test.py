@@ -10,10 +10,11 @@ import sys, time
 BRIGHT = 0.10                       # keep at 0.12 or lower: this protects the power supply
 PADS = [[0x2E, 0x2F, 0x30, 0x31],   # back row, left to right, seen from above
         [0x32, 0x33, 0x34, 0x35]]   # front row
-KNOBS = list(range(0x36, 0x3E))     # eight knobs on hub port 7
+KNOBS = {5: (0x36, 0x37, 0x38, 0x3A),   # knobs 1 to 4 on hub port 5
+         7: (0x36, 0x37, 0x38, 0x3A)}   # knobs 5 to 8 on hub port 7, same four numbers
 FRONT = [26, 16, 25, 17]            # GPIO numbers of the front buttons, left to right
 HUB = {0: 'screen 1', 1: 'screen 2', 2: 'screen 3', 3: 'screen 4',
-       4: 'volume knob', 5: 'spare', 6: 'analog + outside port', 7: 'eight knobs'}
+       4: 'volume knob', 5: 'knobs 1 to 4', 6: 'analog + outside port', 7: 'knobs 5 to 8'}
 
 def bus(n):
     from adafruit_extended_bus import ExtendedI2C
@@ -47,11 +48,13 @@ def pads():
     for row in t._trelli:
         for b in row:
             b.pixels.brightness = BRIGHT
+    def place(n):                   # each board sits turned half way round, so count its four pads backwards
+        return n // 4 * 4 + 4 - n % 4
     def hit(x, y, edge):
         on = edge == NeoTrellis.EDGE_RISING
         t.color(x, y, (0, 160, 120) if on else (0, 0, 0))
         if on:
-            print('pad', x + 1, y + 1)
+            print('pad', place(x), place(y))
     for y in range(8):
         for x in range(16):
             t.activate_key(x, y, NeoTrellis.EDGE_RISING)
@@ -65,7 +68,8 @@ def pads():
 def knobs():
     from adafruit_seesaw import seesaw, rotaryio, digitalio
     h = hub()
-    ks = [(f'knob {i + 1}', seesaw.Seesaw(h[7], addr=a)) for i, a in enumerate(KNOBS)]
+    where = [(port, a) for port in KNOBS for a in KNOBS[port]]
+    ks = [(f'knob {i + 1}', seesaw.Seesaw(h[port], addr=a)) for i, (port, a) in enumerate(where)]
     ks.append(('volume', seesaw.Seesaw(h[4], addr=0x36)))
     items = []
     for name, s in ks:

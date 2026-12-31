@@ -43,7 +43,7 @@ The [patches README](Patches/README.md) explains how to write your own patch, an
 - On the back: USB, network, HDMI, 1/4 inch jacks and headphones. MIDI goes over USB
 - Case: 250 × 237 × 98 mm, without knobs and feet
 
-Parts and plastic cost about $700 before tax and shipping. There are about 100 solder points.
+Parts and plastic cost about $700 before tax and shipping. There are about 90 solder points.
 
 ## Build one
 
