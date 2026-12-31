@@ -8,12 +8,12 @@ A project is only as sure as its weakest answer, so there is no average score he
 
 | Before this step | Ready | Still to do |
 |---|---|---|
-| Ordering parts | 10 of 18 | `plan.outside-eye`, `parts.sizes`, `parts.ratings`, `power.budget`, `power.drop`, `data-lines.levels`, `data-lines.strength`, `data-lines.speed` |
-| Printing the case | 8 of 12 | `case-fit.plugs`, `printing.shrink`, `printing.test-piece`, `assembly.reach`; 8 from earlier steps |
-| Soldering | 6 of 8 | `parts.arrived`, `soldering.direction`; 12 from earlier steps |
-| First power-on | 1 of 5 | `power.fault`, `wiring.plug-in`, `soldering.joints`, `first-power.shorts`; 14 from earlier steps |
-| Closing the case | 0 of 7 | `power.measured`, `data-lines.real-signal`, `case-fit.real-fit`, `software.setup`, `assembly.steps`, `first-power.one-by-one`, `first-power.cool`; 18 from earlier steps |
-| Everyday use | 0 of 4 | `heat.measured`, `finished.all-tests`, `finished.long-run`, `finished.knocks`; 25 from earlier steps |
+| Ordering parts | 11 of 18 | `plan.outside-eye`, `parts.sizes`, `parts.ratings`, `power.budget`, `power.drop`, `data-lines.strength`, `data-lines.speed` |
+| Printing the case | 8 of 12 | `case-fit.plugs`, `printing.shrink`, `printing.test-piece`, `assembly.reach`; 7 from earlier steps |
+| Soldering | 7 of 8 | `parts.arrived`; 11 from earlier steps |
+| First power-on | 1 of 5 | `power.fault`, `wiring.plug-in`, `soldering.joints`, `first-power.shorts`; 12 from earlier steps |
+| Closing the case | 0 of 7 | `power.measured`, `data-lines.real-signal`, `case-fit.real-fit`, `software.setup`, `assembly.steps`, `first-power.one-by-one`, `first-power.cool`; 16 from earlier steps |
+| Everyday use | 0 of 4 | `heat.measured`, `finished.all-tests`, `finished.long-run`, `finished.knocks`; 23 from earlier steps |
 
 ## Next
 
@@ -77,7 +77,7 @@ Out of date means something changed since. For a check, use `python check.py run
 | | Question | Level | Wanted | State | How we know |
 |---|---|---|---|---|---|
 | ✓ | **Can every part be told apart?** `data-lines.addresses` | 2 Calculated | 2 | ok | Checked by `wiring-pins` (28 wires, 29 parts, 3 data lines) |
-|  | **Does no pin ever see more voltage than it allows?** `data-lines.levels` | 1 Reasoned | 2 | out of date | Adafruit's board file and photo show the pad boards' pull-ups joined to 3 V. Solder job 2 measures every board before its data wires touch the Pi.<br>design, guide changed since it was signed |
+| ✓ | **Does no pin ever see more voltage than it allows?** `data-lines.levels` | 2 Calculated | 2 | ok | Adafruit's board file and photo show the pad boards' pull-ups joined to 3 V. Solder job 2 measures every board before its data wires touch the Pi. |
 |  | **Are the pull-up resistors within the limits, all added together?** `data-lines.strength` | 2 Calculated | 2 | concern | pads: the pull-up resistors make 625 ohm together. A chip must pull 4.6 mA to make a clean low, and the standard only promises 3 mA. Up to 5 boards are inside the standard. Adafruit says 32 boards can be joined, so it will probably work, but test with all eight joined before closing the case<br>Checked by `lines-pads`; `lines-hub`<br>[Full note](notes/electrical.md#data-lines) |
 |  | **Is the line fast enough for what the program needs?** `data-lines.speed` | 2 Calculated | 2 | concern | a press waits 65 ms on average and up to 78 ms. That is fine for a test and too slow for playing. Most of it is pauses in the library, so the synth program needs its own faster reading<br>Checked by `program-speed`<br>[Full note](notes/software.md) |
 |  | **Do the lines work with every part connected?** `data-lines.real-signal` | 0 Unknown | 4 | open | To do: Scan 1,000 times without a miss. If you can, look at the signal with an oscilloscope. |
@@ -116,7 +116,7 @@ Out of date means something changed since. For a check, use `python check.py run
 | | Question | Level | Wanted | State | How we know |
 |---|---|---|---|---|---|
 | ✓ | **Is every joint needed, and is the count right?** `soldering.count` | 2 Calculated | 2 | ok | 88 joints. design.toml gives the reason for each kind.<br>Checked by `papers-counts` (88 joints, $732.84, 37 lines on the list) |
-|  | **Can a beginner tell which way every board goes?** `soldering.direction` | 1 Reasoned | 2 | out of date | Board directions were traced through Adafruit's board file, and the pictures were looked at.<br>guide changed since it was signed |
+| ✓ | **Can a beginner tell which way every board goes?** `soldering.direction` | 2 Calculated | 2 | ok | Board directions were traced through Adafruit's board file, and the pictures were looked at. |
 | ✓ | **Can each step be tested before the next one hides it?** `soldering.undo` | 1 Reasoned | 1 | ok | Each job in the guide ends with a test, and every pad board is tested alone before joining. |
 |  | **Did every joint pass its test?** `soldering.joints` | 0 Unknown | 4 | open | To do: Meter on beep: joined where it should be, and silent between neighbours. |
 

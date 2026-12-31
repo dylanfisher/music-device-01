@@ -52,7 +52,7 @@ Reviewers walked the guide as a beginner. Changed in the guide, shopping list an
 - The checks for all of this are in Checks/. Start with its README.md.
 
 ## Next step offered, not started
-Recheck wiring from maker documents, test the program on simulated boards, walk the guide as a beginner, and make small test prints.
+Make the small test prints, then follow Checks/visor/notes/first-tests.md as the real parts arrive. Someone who works with electronics should look at the wiring before power goes on.
 The software for the Pi has not been written. Patches/core and Patches/patches have no browser code, so they are meant to move there. The pads, knobs, screens and sound still need a Pi version.
 
 ## Source files

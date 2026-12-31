@@ -24,11 +24,11 @@ A computer check can't give more than level 3. Levels 4 and 5 need a date, a nam
 
 ## Use it
 
-You need Python 3.11 or newer.
+Use Python 3.12. Newer versions can fail: on 3.15, pip installs an old CadQuery that does not start.
 
 ```sh
 cd Checks
-python3 -m venv .venv && source .venv/bin/activate
+python3.12 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 python check.py fetch     # the makers' 3D models, about 100 MB, once
 python check.py run       # what changed since last time
@@ -45,7 +45,7 @@ python check.py run       # what changed since last time
 | `check.py new lamp` | Starts another project |
 | `python -m pytest kit` | Tests the kit itself |
 
-Slicing needs Bambu Studio on a Mac. Comparing the PDF needs `pdftotext`, which comes with Poppler. The Mac's own `python3` can be too old; [python.org](https://www.python.org) has a newer one.
+Slicing needs Bambu Studio on a Mac. Comparing the PDF needs `pdftotext`, which comes with Poppler. The Mac's own `python3` can be too old; [python.org](https://www.python.org) and Homebrew (`brew install python@3.12`) have 3.12.
 
 ## When you test a real part
 
